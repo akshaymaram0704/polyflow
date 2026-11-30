@@ -36,3 +36,6 @@ overnight-outputs/
 research/results/overnight*/
 research/results/**/decision-capture.json
 research/results/**/dataset.jsonl
+research/results/20260908/current_wallet_scores.json
+research/results/20260908/snapshots.jsonl
+research/results/copy-rebuild/forward-roundtrips.jsonl

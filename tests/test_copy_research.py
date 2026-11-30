@@ -102,7 +102,15 @@ async def test_public_wallet_pages_and_books_preserve_upstream_timestamps():
         if request.url.path == "/books":
             assert request.method == "POST"
             return httpx.Response(200, json=[{"asset_id": "123", "timestamp": "1700000000000"}])
-        return httpx.Response(200, json=[raw] * (500 if request.url.params["offset"] == "0" else 1))
+        assert request.url.path == "/v2/trades"
+        first = "cursor" not in request.url.params
+        return httpx.Response(
+            200,
+            json={
+                "data": [raw] * (500 if first else 1),
+                "pagination": {"next_cursor": "page-2" if first else None},
+            },
+        )
 
     client = LivePolymarketClient()
     await client._client.aclose()
@@ -110,9 +118,9 @@ async def test_public_wallet_pages_and_books_preserve_upstream_timestamps():
     try:
         rows = await client.get_recent_trades("0xabc", 1699999000)
         assert len(rows) == 501 and rows[-1]["outcome"] == "Under"
-        assert requests[0].url.params["takerOnly"] == "false"
+        assert requests[0].url.params["taker_only"] == "false"
         assert requests[0].url.params["end"] == requests[1].url.params["end"]
-        assert requests[1].url.params["offset"] == "500"
+        assert requests[1].url.params["cursor"] == "page-2"
         book = await client.get_book("123")
         assert book["timestamp"] == "1700000000000"
     finally:

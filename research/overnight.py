@@ -148,8 +148,10 @@ def capture(root, wallet_limit=20, pages=2):
                         raw.write_bytes(gzip.compress(packed, mtime=0))
                     requests.append(entry)
                     return payload, entry["observed_at"]
-                except (httpx.TransportError, ValueError) as exc:
+                except (httpx.HTTPError, ValueError) as exc:
                     entry["error"] = str(exc)[:180]
+                    if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                        break
                     time.sleep(2**attempt)
             requests.append(entry)
             raise RuntimeError("Public data request failed after three bounded attempts")

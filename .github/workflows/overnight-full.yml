@@ -1,0 +1,441 @@
+name: PolyFlow bounded real-data overnight run
+on:
+  push:
+    branches: [codex/overnight-ranking-2026-11-30]
+    paths: [.github/full-run-request.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: polyflow-full-overnight
+  cancel-in-progress: false
+env:
+  POLYFLOW_RUN_WORKER_IN_API: 'false'
+  POLYFLOW_COPY_ENABLED: 'false'
+  POLYFLOW_TRADING_ENABLED: 'false'
+  POLYFLOW_ALPHA_ENABLED: 'false'
+  POLYFLOW_ALPHA_PAPER_EXECUTE: 'false'
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: polyflow
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: polyflow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U polyflow -d polyflow_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POLYFLOW_TEST_POSTGRES_URL: postgresql+asyncpg://polyflow:test-only-password@localhost:5432/polyflow_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-checkpoint
+          path: pilot-state
+          run-id: 46449869489
+          github-token: ${{ github.token }}
+      - name: Clean checkout full app and real ingestion checks
+        run: python -m research.overnight_checks --out app-checks --capture pilot-state
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-checks
+          path: app-checks/
+          retention-days: 7
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - name: Build and start isolated app with PostgreSQL and Redis
+        run: python -m research.overnight_checks --docker --out docker-checks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-checks
+          path: docker-checks/
+          retention-days: 7
+  initialize:
+    needs: [checks, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-checkpoint
+          path: pilot-state
+          run-id: 46449869489
+          github-token: ${{ github.token }}
+      - name: Restore pilot and write fresh real-data full-run checkpoint
+        run: python -m research.overnight_run init --source pilot-state --state overnight-state
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-initial
+          path: overnight-state/
+          if-no-files-found: error
+          retention-days: 3
+  collect1:
+    needs: [initialize]
+    if: ${{ always() && needs.initialize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore latest valid checkpoint on this fresh runner
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - name: stage1-batch1 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-1-1
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage1-batch2 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-1-2
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage1-batch3 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-1-3
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+  collect2:
+    needs: [initialize, collect1]
+    if: ${{ always() && needs.initialize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore latest valid checkpoint on this fresh runner
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - name: stage2-batch1 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-2-1
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage2-batch2 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-2-2
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage2-batch3 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-2-3
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+  collect3:
+    needs: [initialize, collect2]
+    if: ${{ always() && needs.initialize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore latest valid checkpoint on this fresh runner
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - name: stage3-batch1 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-3-1
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage3-batch2 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-3-2
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage3-batch3 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-3-3
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+  collect4:
+    needs: [initialize, collect3]
+    if: ${{ always() && needs.initialize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore latest valid checkpoint on this fresh runner
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - name: stage4-batch1 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-4-1
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage4-batch2 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-4-2
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: stage4-batch3 bounded forward observations
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
+        timeout-minutes: 37
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-4-3
+          path: overnight-state/
+          if-no-files-found: warn
+          retention-days: 3
+  final-checks:
+    needs: [initialize, collect1, collect2, collect3, collect4]
+    if: ${{ always() && needs.initialize.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: polyflow
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: polyflow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U polyflow -d polyflow_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POLYFLOW_TEST_POSTGRES_URL: postgresql+asyncpg://polyflow:test-only-password@localhost:5432/polyflow_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore latest valid checkpoint on this fresh runner
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - name: Reserve full verification after collection
+        run: python -m research.overnight_checks --out final-app-checks --capture overnight-state/captures/first
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-app-checks
+          path: final-app-checks/
+          retention-days: 7
+  report:
+    needs: [checks, docker, initialize, collect1, collect2, collect3, collect4, final-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: state-*
+          path: downloaded-artifacts
+      - name: Restore most recent surviving checkpoint
+        id: restore
+        continue-on-error: true
+        run: python -m research.overnight_run restore --source downloaded-artifacts --state overnight-state
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: '*checks'
+          path: downloaded-checks
+      - name: Publish actual evidence and held-out comparison if supported
+        id: benchmark
+        if: steps.restore.outcome == 'success'
+        run: >-
+          python -m research.overnight_run report --state overnight-state --out morning-report
+          --checks '${{ needs.final-checks.result }}' --docker '${{ needs.docker.result }}'
+          --phases '${{ needs.collect1.result }},${{ needs.collect2.result }},${{ needs.collect3.result }},${{ needs.collect4.result }}'
+      - name: Publish honest launch failure report
+        if: always() && steps.benchmark.outcome != 'success'
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          DOCKER: ${{ needs.docker.result }}
+          INITIALIZE: ${{ needs.initialize.result }}
+        run: |
+          mkdir -p morning-report
+          python - <<'PYTHON'
+          import json, os, pathlib
+          result = {k: os.getenv(k) for k in ['GITHUB_SHA','GITHUB_RUN_ID','CHECKS','DOCKER','INITIALIZE']}
+          result.update(status='NOT READY: no valid full-run checkpoint', promotion=False)
+          pathlib.Path('morning-report/morning-report.json').write_text(json.dumps(result, indent=2))
+          pathlib.Path('morning-report/MORNING_REPORT.md').write_text('# PolyFlow launch failed\n\n' + json.dumps(result, indent=2))
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: morning-report
+          path: |
+            morning-report/
+            overnight-state/benchmark/
+            overnight-state/dataset-summary.json
+            overnight-state/run.json
+          if-no-files-found: error
+          retention-days: 14
