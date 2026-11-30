@@ -1,0 +1,7 @@
+{
+  "request_date": "2026-11-30",
+  "purpose": "Real-data checkpoint and fresh-runner resume pilot",
+  "baseline_local_sha": "f7e0314d335125ad6a6eb9d65480356d0ee86013",
+  "source_commit": "b5c4a3284a552e51b2f9093899efa65fef83dc55",
+  "real_money_execution": false
+}
