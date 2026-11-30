@@ -134,6 +134,9 @@ def run_backtest(
         edge_vs_crowd=round(hit_rate - baseline_hit, 4),
         confidence_buckets=_bucketize(graded),
         params={
+            "data_source": "synthetic",
+            "evidence_status": "software demonstration; not historical validation",
+            "costs_included": False,
             "min_confidence": min_confidence,
             "top_n": top_n,
             "history_traders": len(scenario.history_positions),

@@ -1,0 +1,22 @@
+{
+  "version": "follower-ridge-v1",
+  "enabled": false,
+  "features": [
+    "quant_score",
+    "copyability",
+    "leader_price",
+    "price_deterioration",
+    "spread",
+    "signal_age",
+    "log_capacity",
+    "log_order_size"
+  ],
+  "created_at": "2026-09-09T03:26:11.691370+00:00",
+  "eligible_markets": 0,
+  "validation_status": "INSUFFICIENT EVIDENCE",
+  "train": null,
+  "validation": null,
+  "test": null,
+  "walk_forward": [],
+  "model": null
+}

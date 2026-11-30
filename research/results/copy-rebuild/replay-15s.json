@@ -1,0 +1,37 @@
+{
+  "latency_seconds": 15,
+  "engine": "app.copying.service.execute_signal",
+  "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+  "strategy": "top5_quant_at_event_time",
+  "net_return": null,
+  "decisions": [
+    {
+      "id": "49215a522fd63978bd49223eb959b6041386a8c87dd0600629592bd106f82b1b",
+      "at": "2026-09-09T03:17:33+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3728.6480731500005,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "0890584ea232bea60444a93cac99bc8e8b0d364aa36726a4a0c8ad11f48cce5d",
+      "at": "2026-09-09T03:18:54+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    }
+  ],
+  "status": "INCOMPLETE COVERAGE",
+  "missing_selection": 4,
+  "missing_quote": 53,
+  "copied": 2,
+  "open_lots": 1,
+  "cash": 9950.000000354812
+}

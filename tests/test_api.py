@@ -55,7 +55,7 @@ async def test_market_not_found(client):
 
 @pytest.mark.asyncio
 async def test_leaderboard(client):
-    r = await client.get("/traders/leaderboard", params={"limit": 20})
+    r = await client.get("/traders/leaderboard", params={"limit": 20, "sort": "legacy"})
     assert r.status_code == 200
     board = r.json()
     assert len(board) >= 1

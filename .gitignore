@@ -28,3 +28,11 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Reproducible raw public captures stay local; commit manifests/results only.
+research/data/
+overnight-state/
+overnight-outputs/
+research/results/overnight*/
+research/results/**/decision-capture.json
+research/results/**/dataset.jsonl

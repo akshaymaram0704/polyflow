@@ -47,4 +47,49 @@ def build_scheduler() -> AsyncIOScheduler:
         max_instances=1,
         coalesce=True,
     )
+    scheduler.add_job(
+        pipeline.job_history, "interval", seconds=60, id="history", max_instances=1, coalesce=True
+    )
+    from app.copying.worker import mark_portfolios, poll_copy_signals, shadow_observations
+
+    scheduler.add_job(
+        poll_copy_signals,
+        "interval",
+        seconds=settings.copy_poll_seconds,
+        id="copy_poll",
+        max_instances=1,
+        coalesce=True,
+    )
+    from app.copying.reconcile import reconcile_paper
+
+    scheduler.add_job(
+        reconcile_paper, "interval", minutes=5, id="paper_reconcile", max_instances=1, coalesce=True
+    )
+    scheduler.add_job(
+        mark_portfolios,
+        "interval",
+        seconds=settings.mark_refresh_seconds,
+        id="portfolio_marks",
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        shadow_observations,
+        "interval",
+        seconds=2,
+        id="shadow_observations",
+        max_instances=1,
+        coalesce=True,
+    )
+    from app.alpha.jobs import alpha_cycle, alpha_definitions, alpha_labels, alpha_specializations
+    from app.alpha.rest import verify_books
+
+    for job, seconds, name in (
+        (verify_books, 5, "alpha_rest"),
+        (alpha_cycle, settings.alpha_decision_seconds, "alpha_router"),
+        (alpha_definitions, 120, "alpha_definitions"),
+        (alpha_labels, 5, "alpha_labels"),
+        (alpha_specializations, 300, "alpha_specializations"),
+    ):
+        scheduler.add_job(job, "interval", seconds=seconds, id=name, max_instances=1, coalesce=True)
     return scheduler

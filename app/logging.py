@@ -30,8 +30,12 @@ def configure_logging() -> None:
 
     # Tame noisy third-party loggers (keep our app.* logs at the chosen level).
     for noisy in (
-        "httpx", "httpcore", "websockets.client",
-        "apscheduler.scheduler", "apscheduler.executors.default", "apscheduler",
+        "httpx",
+        "httpcore",
+        "websockets.client",
+        "apscheduler.scheduler",
+        "apscheduler.executors.default",
+        "apscheduler",
     ):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 

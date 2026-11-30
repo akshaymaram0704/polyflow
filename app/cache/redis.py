@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -41,20 +42,29 @@ class MemoryCache(Cache):
 
     def __init__(self) -> None:
         self._store: dict[str, Any] = {}
+        self._expires: dict[str, float] = {}
         self._subscribers: dict[str, set[asyncio.Queue]] = {}
 
     async def get(self, key: str) -> Any | None:
+        if key in self._expires and time.monotonic() >= self._expires[key]:
+            self._store.pop(key, None)
+            self._expires.pop(key, None)
         return self._store.get(key)
 
     async def set(self, key: str, value: Any, ttl: int | None = None) -> None:
-        # TTL is a no-op for the in-memory backend (short-lived demo process).
         self._store[key] = value
+        self._expires.pop(key, None)
+        if ttl is not None:
+            self._expires[key] = time.monotonic() + ttl
 
     async def get_many(self, keys: list[str]) -> dict[str, Any]:
-        return {k: self._store[k] for k in keys if k in self._store}
+        values = {k: await self.get(k) for k in keys}
+        return {k: v for k, v in values.items() if v is not None}
 
     async def publish(self, channel: str, message: Any) -> None:
         for queue in list(self._subscribers.get(channel, ())):
+            if queue.full():
+                queue.get_nowait()  # bound slow consumers; latest price wins
             queue.put_nowait(message)
 
     async def subscribe(self, channel: str) -> AsyncIterator[Any]:
@@ -71,6 +81,7 @@ class MemoryCache(Cache):
 
     async def close(self) -> None:
         self._store.clear()
+        self._expires.clear()
         self._subscribers.clear()
 
 
@@ -140,7 +151,7 @@ async def get_cache() -> Cache:
         client = aioredis.from_url(settings.redis_url, decode_responses=True)
         cache: Cache = RedisCache(client)
         if await cache.ping():
-            log.info("Connected to Redis at %s", settings.redis_url)
+            log.info("Connected to Redis")
             _cache = cache
             return _cache
         raise ConnectionError("ping failed")

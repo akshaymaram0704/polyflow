@@ -63,13 +63,14 @@ class Trade(Base):
     __table_args__ = (
         Index("ix_trades_market_ts", "condition_id", "timestamp"),
         Index("ix_trades_wallet_ts", "wallet", "timestamp"),
-        UniqueConstraint("tx_hash", "wallet", "asset", name="uq_trade_dedupe"),
+        UniqueConstraint("event_key", name="uq_trade_event_key"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     condition_id: Mapped[str] = mapped_column(
         ForeignKey("markets.condition_id", ondelete="CASCADE"), index=True
     )
+    event_key: Mapped[str | None] = mapped_column(String(64))
     tx_hash: Mapped[str | None] = mapped_column(String(80))
     wallet: Mapped[str] = mapped_column(String(64), index=True)
     asset: Mapped[str | None] = mapped_column(String(80))  # CLOB token id
@@ -220,3 +221,9 @@ class Order(Base):
     pnl: Mapped[float] = mapped_column(Float, default=0.0)
     detail: Mapped[dict] = mapped_column(default=dict)  # reason / rationale / error / mark
     created_at: Mapped[datetime] = timestamp_column()
+
+
+# Register the audit/research and paper-copy tables with the shared metadata.
+from app.db import alpha as _alpha  # noqa: E402,F401
+from app.db import evidence as _evidence  # noqa: E402,F401
+from app.db import product as _product  # noqa: E402,F401

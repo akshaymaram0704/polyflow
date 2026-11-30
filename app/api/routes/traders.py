@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
@@ -19,13 +21,21 @@ router = APIRouter(prefix="/traders", tags=["traders"])
 
 @router.get("/leaderboard", response_model=list[LeaderboardEntry])
 async def leaderboard(
-    window: str = "all",
+    response: Response,
+    window: Literal["all"] = "all",
+    sort: Literal["skill", "legacy", "pnl"] = "skill",
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_session),
 ) -> list[LeaderboardEntry]:
-    rows = await svc.leaderboard(session, window=window, limit=limit, offset=offset)
+    response.headers["Cache-Control"] = "no-store"
+    rows = await svc.leaderboard(session, window=window, limit=limit, offset=offset, sort=sort)
     return [LeaderboardEntry(**r) for r in rows]
+
+
+@router.get("/status")
+async def leaderboard_status(session: AsyncSession = Depends(get_session)) -> dict:
+    return await svc.leaderboard_status(session)
 
 
 @router.get("/{wallet}", response_model=TraderDetailOut)

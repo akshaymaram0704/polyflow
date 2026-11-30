@@ -49,8 +49,10 @@ def test_flatten_holders_shapes():
     from app.clients.polymarket import _flatten_holders
 
     # per-token groups with nested "holders" (the live Data API shape)
-    grouped = [{"token": "1", "holders": [{"proxyWallet": "0xa", "amount": 5}]},
-               {"token": "2", "holders": [{"proxyWallet": "0xb", "amount": 3}]}]
+    grouped = [
+        {"token": "1", "holders": [{"proxyWallet": "0xa", "amount": 5}]},
+        {"token": "2", "holders": [{"proxyWallet": "0xb", "amount": 3}]},
+    ]
     assert [h["proxyWallet"] for h in _flatten_holders(grouped)] == ["0xa", "0xb"]
     # dict with holders
     assert _flatten_holders({"holders": [{"proxyWallet": "0xc"}]})[0]["proxyWallet"] == "0xc"

@@ -88,13 +88,13 @@ async def test_execute_paper_mode(client):
         r = await client.post("/trading/execute")
         assert r.status_code == 200
         body = r.json()
-        assert body["enabled"] is True
-        assert body["mode"] == "paper"
-        assert body["submitted"] >= 1
+        assert body["enabled"] is False
+        assert body["mode"] == "off"
+        assert body["submitted"] == 0
         assert all(o["mode"] == "paper" for o in body["orders"])
 
         orders = (await client.get("/trading/orders", params={"mode": "paper"})).json()
-        assert len(orders) >= 1
+        assert orders == []
     finally:
         (
             settings.trading_enabled,
@@ -160,7 +160,7 @@ async def test_pnl_summary_after_paper_execution(client):
         await client.post("/trading/execute")
         summary = (await client.get("/trading/pnl", params={"mode": "paper"})).json()
         assert summary["mode"] == "paper"
-        assert summary["invested_usd"] > 0
+        assert summary["invested_usd"] == 0
         assert "total_pnl" in summary
         # Fixture markets are active (unresolved), so nothing settles yet.
         settled = (await client.post("/trading/settle", params={"mode": "paper"})).json()

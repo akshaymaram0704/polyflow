@@ -11,23 +11,32 @@ if [ -f .venv/bin/activate ]; then
   source .venv/bin/activate
 fi
 
-if [ "$1" = "offline" ]; then
+if [ "${1:-}" = "offline" ]; then
   export POLYFLOW_USE_FIXTURES=true
   echo "[run.sh] Mode: OFFLINE (synthetic fixtures)"
 else
   export POLYFLOW_USE_FIXTURES=false
-  echo "[run.sh] Mode: LIVE (real Polymarket data)"
+  echo "[run.sh] Mode: PAPER execution with real public Polymarket data"
 fi
 
-export POLYFLOW_DATABASE_URL="${POLYFLOW_DATABASE_URL:-sqlite+aiosqlite:///./polyflow_sports.db}"
+if [ "${1:-}" = "offline" ]; then
+  export POLYFLOW_DATABASE_URL="${POLYFLOW_DATABASE_URL:-sqlite+aiosqlite:///./polyflow_demo.db}"
+else
+  export POLYFLOW_DATABASE_URL="${POLYFLOW_DATABASE_URL:-sqlite+aiosqlite:///./polyflow_live.db}"
+fi
 export POLYFLOW_RUN_WORKER_IN_API="${POLYFLOW_RUN_WORKER_IN_API:-true}"
 export POLYFLOW_MARKET_LIMIT="${POLYFLOW_MARKET_LIMIT:-500}"
-# Sports-only focus (set POLYFLOW_CATEGORY="" for all markets).
-export POLYFLOW_CATEGORY="${POLYFLOW_CATEGORY:-sports}"
+# Candidate discovery spans all categories; execution refreshes exact market metadata.
+export POLYFLOW_CATEGORY="${POLYFLOW_CATEGORY:-}"
+export POLYFLOW_COPY_ENABLED="${POLYFLOW_COPY_ENABLED:-true}"
+export POLYFLOW_ALPHA_CATEGORIES="${POLYFLOW_ALPHA_CATEGORIES-Sports}"
+export POLYFLOW_ALPHA_ENABLED="${POLYFLOW_ALPHA_ENABLED:-true}"
+export POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES="${POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES:-true}"
+export POLYFLOW_ALPHA_PAPER_EXECUTE="${POLYFLOW_ALPHA_PAPER_EXECUTE:-true}"
 # Keep the first live pull gentle on Polymarket's rate limits.
 export POLYFLOW_TOP_TRADERS="${POLYFLOW_TOP_TRADERS:-300}"
 export POLYFLOW_HTTP_CONCURRENCY="${POLYFLOW_HTTP_CONCURRENCY:-4}"
 
 echo "[run.sh] Category filter: ${POLYFLOW_CATEGORY:-<all>}   DB: $POLYFLOW_DATABASE_URL"
-echo "[run.sh] Open http://localhost:8000/  (Ctrl+C to stop)"
-exec python -m uvicorn app.main:app --port 8000
+echo "[run.sh] Open http://localhost:${POLYFLOW_PORT:-8000}/  (Ctrl+C to stop)"
+exec python -m uvicorn app.main:app --host 127.0.0.1 --port "${POLYFLOW_PORT:-8000}"
