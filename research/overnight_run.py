@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,8 +34,70 @@ def verify(root):
 
 def seal(root, stage):
     r = Run(root)
+    if (root / "run.json").exists():
+        state = json.loads((root / "run.json").read_text())
+        r.completed = len(state.get("completed_trials", []))
+        r.failures = state.get("failures", [])
     r.checkpoint(stage)
     r.stop.set()
+
+
+def compact(root, archive):
+    """Archive and verify raw evidence before shrinking the resumable active state."""
+    record = verify(root)
+    if archive.resolve().is_relative_to(root.resolve()) or archive.exists():
+        raise ValueError("Choose a new archive path outside the active checkpoint")
+    state = json.loads((root / "run.json").read_text())
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    temporary = archive.with_suffix(archive.suffix + ".tmp")
+    try:
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(root.rglob("*")):
+                if p.is_symlink():
+                    raise ValueError("Cannot archive symlinked evidence")
+                if p.is_file():
+                    z.write(p, p.relative_to(root))
+        with zipfile.ZipFile(temporary) as z:
+            for name, expected in record["files"].items():
+                if hashlib.sha256(z.read(name)).hexdigest() != expected:
+                    raise ValueError("Archive verification failed: " + name)
+        temporary.replace(archive)
+    finally:
+        temporary.unlink(missing_ok=True)
+    receipt = {
+        "path": str(archive),
+        "file_name": archive.name,
+        "sha256": digest(archive),
+        "at": now(),
+    }
+    removal_plan = {}
+    for trial in state["completed_trials"]:
+        if trial in ("pilot", "first"):
+            continue
+        paths = list((root / "captures" / trial / "raw").glob("*.json.gz"))
+        for p in paths:
+            name = str(p.relative_to(root))
+            if name not in record["files"] or digest(p) != record["files"][name]:
+                raise ValueError("Evidence changed during archival; refusing removal")
+        if paths:
+            removal_plan[trial] = paths
+    removed = 0
+    for trial, paths in removal_plan.items():
+        capture_dir = root / "captures" / trial
+        for p in paths:
+            removed += p.stat().st_size
+            p.unlink()
+        manifest_path = capture_dir / "capture-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["raw_archive"] = receipt
+        atomic(manifest_path, manifest)
+    state.setdefault("archives", []).append({**receipt, "removed_active_bytes": removed})
+    if state.get("early_stop", "").startswith("Checkpoint storage cap"):
+        state.pop("early_stop")
+    state["updated_at"] = now()
+    atomic(root / "run.json", state)
+    seal(root, "raw-evidence-archived-and-verified")
+    return {**receipt, "removed_active_bytes": removed}
 
 
 def restore(source, root):
@@ -137,6 +201,7 @@ def aggregate(root):
         "known_at_start": min((r["known_at"] for r in rows), default=None),
         "known_at_end": max((r["known_at"] for r in rows), default=None),
         "dataset_sha256": digest(root / "dataset.jsonl.gz"),
+        "canonical_dataset_sha256": hashlib.sha256(packed).hexdigest(),
         "capture_count": len(state["completed_trials"]),
         "discovery_trades_read_including_recaptures": sum(m["trades_read"] for m in manifests),
         "failed_wallet_requests": sum(
@@ -159,6 +224,8 @@ def chunk(root, label, seconds, interval, wallets, pages):
     end = min(time.time() + seconds, datetime.fromisoformat(state["deadline"]).timestamp())
     run = Run(root)
     run.stage = label
+    run.completed = len(state["completed_trials"])
+    run.failures = state["failures"]
     run.last_checkpoint = str(root / "checkpoint.json")
     run.heartbeat()
     try:
@@ -373,9 +440,11 @@ def renew(root, hours):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["init", "restore", "chunk", "report", "renew"])
+    p.add_argument("command", choices=["init", "restore", "chunk", "report", "renew", "compact"])
     p.add_argument("--state", type=Path, required=True)
     p.add_argument("--source", type=Path)
+    p.add_argument("--archive", type=Path)
+    p.add_argument("--if-over-mib", type=float, default=0)
     p.add_argument("--out", type=Path, default=Path("morning-report"))
     p.add_argument("--label", default="trial-1")
     p.add_argument("--seconds", type=int, default=1800)
@@ -393,6 +462,7 @@ def main():
         or not 4 <= a.wallets <= 100
         or not 1 <= a.pages <= 10
         or not 0 < a.hours <= 8
+        or a.if_over_mib < 0
     ):
         p.error("Budget bounds exceeded")
     if a.command == "init":
@@ -403,6 +473,14 @@ def main():
         chunk(a.state, a.label, a.seconds, a.interval, a.wallets, a.pages)
     elif a.command == "renew":
         renew(a.state, a.hours)
+    elif a.command == "compact":
+        if a.archive is None:
+            p.error("compact requires --archive outside --state")
+        size = sum(p.stat().st_size for p in a.state.rglob("*") if p.is_file())
+        if size >= a.if_over_mib * 1024 * 1024:
+            print(json.dumps(compact(a.state, a.archive)), flush=True)
+        else:
+            print("Compaction unnecessary: active state below threshold", flush=True)
     else:
         report(a.state, a.out, a.checks, a.docker, a.phases)
 

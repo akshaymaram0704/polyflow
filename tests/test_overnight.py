@@ -107,3 +107,60 @@ def test_restore_preserves_work_and_rejects_different_commit(tmp_path, monkeypat
     monkeypatch.setenv("GITHUB_SHA", "a")
     restore(source, tmp_path / "restored")
     assert json.loads((tmp_path / "restored/run.json").read_text())["completed_chunks"] == ["done"]
+
+
+def test_compact_archives_before_removing_and_preserves_training_rows(tmp_path):
+    import gzip
+    import zipfile
+
+    from research.overnight_run import aggregate, compact
+
+    root = tmp_path / "state"
+    atomic(
+        root / "run.json",
+        {
+            "completed_trials": ["first", "later"],
+            "completed_chunks": ["done"],
+            "failures": [],
+            "early_stop": "Checkpoint storage cap reached",
+        },
+    )
+    for trial in ("first", "later"):
+        d = root / "captures" / trial
+        atomic(d / "capture-manifest.json", {"trades_read": 2, "wallets": []})
+        (d / "observations.jsonl.gz").write_bytes(gzip.compress(b""))
+        (d / "raw").mkdir()
+        (d / "raw/payload.json.gz").write_bytes(gzip.compress(trial.encode()))
+    seal(root, "saved")
+    result = compact(root, tmp_path / "archive.zip")
+    assert result["removed_active_bytes"] > 0
+    assert (root / "captures/first/raw/payload.json.gz").exists()
+    assert not (root / "captures/later/raw/payload.json.gz").exists()
+    with zipfile.ZipFile(tmp_path / "archive.zip") as z:
+        assert gzip.decompress(z.read("captures/later/raw/payload.json.gz")) == b"later"
+    verify(root)
+    saved = json.loads((root / "captures/later/capture-manifest.json").read_text())["raw_archive"]
+    compact(root, tmp_path / "second.zip")
+    assert (
+        json.loads((root / "captures/later/capture-manifest.json").read_text())["raw_archive"]
+        == saved
+    )
+    state = json.loads((root / "run.json").read_text())
+    assert "early_stop" not in state and state["completed_chunks"] == ["done"]
+    assert json.loads((root / "heartbeat.json").read_text())["completed"] == 2
+    assert aggregate(root) == []
+
+
+def test_compact_refuses_unverified_archive_without_deleting_raw(tmp_path, monkeypatch):
+    import zipfile
+
+    from research.overnight_run import compact
+
+    root = tmp_path / "state"
+    atomic(root / "run.json", {"completed_trials": []})
+    seal(root, "saved")
+    monkeypatch.setattr(zipfile.ZipFile, "read", lambda *a, **k: b"corrupted")
+    with pytest.raises(ValueError, match="verification"):
+        compact(root, tmp_path / "bad.zip")
+    assert not (tmp_path / "bad.zip").exists()
+    verify(root)

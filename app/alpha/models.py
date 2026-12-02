@@ -54,6 +54,23 @@ def portable_predict(artifact, values):
     return artifact["intercept"] + sum(a * b for a, b in zip(z, artifact["coef"], strict=True))
 
 
+def baseline_comparison(artifact):
+    """Describe saved test evidence; never infer trading validity from price error."""
+    test = artifact.get("evaluation", {}).get("test", {})
+    names = ("rmse", "zero_move_rmse", "mean_baseline_rmse")
+    values = [test.get(name) for name in names]
+    if any(not isinstance(v, (float, int)) or not math.isfinite(v) or v < 0 for v in values):
+        return {"status": "NOT EVALUATED", "beats_both": None}
+    model, zero, mean = values
+    return {
+        "status": "LOWER TEST ERROR" if model < min(zero, mean) else "BASELINES NOT BEATEN",
+        "beats_both": model < min(zero, mean),
+        "zero_baseline_rmse_improvement": zero - model,
+        "mean_baseline_rmse_improvement": mean - model,
+        "profitability_validated": False,
+    }
+
+
 def predict(row, values, at, category, horizon):
     missing = dict(
         status="INSUFFICIENT DATA", mean=None, uncertainty=None, horizon=horizon, model_id=None
@@ -130,9 +147,14 @@ def research_prediction(row, sample, at):
             "at": at.isoformat(),
             "sample_id": sample.id,
             "recommendation": False,
+            "baseline_comparison": baseline_comparison(a),
             "note": (
                 "Gross midpoint movement; no proven after-cost edge. "
-                "Baseline outperformed this model."
+                + {
+                    "LOWER TEST ERROR": "Lower saved test error than both price baselines.",
+                    "BASELINES NOT BEATEN": "The saved test did not beat both price baselines.",
+                    "NOT EVALUATED": "Saved baseline comparison is unavailable.",
+                }[baseline_comparison(a)["status"]]
             ),
         }
     except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError):

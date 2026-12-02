@@ -164,6 +164,8 @@ async def trader_intelligence(wallet: str, session=Depends(get_session)):
 
 @router.get("/research")
 async def research(session=Depends(get_session)):
+    from app.alpha.models import baseline_comparison
+
     coverage = (
         await session.execute(
             select(Markout.horizon, Markout.status, func.count(), func.avg(Markout.value)).group_by(
@@ -218,6 +220,9 @@ async def research(session=Depends(get_session)):
                 "coefficients": m.artifact.get("coef", []),
                 "limitations": m.artifact.get("limitations", []),
                 "purpose": m.artifact.get("purpose"),
+                "baseline_comparison": baseline_comparison(m.artifact),
+                "hyperparameters": m.artifact.get("hyperparameters", {}),
+                "comparison": m.artifact.get("comparison"),
             }
             for m in models
         ],

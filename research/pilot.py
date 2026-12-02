@@ -75,17 +75,32 @@ def examples(database, category="Sports", horizon=5):
     return rows, {"samples_examined": len(samples), "uncovered_targets": missing}
 
 
-def train(rows, category="Sports", horizon=5):
-    import numpy as np
-    from sklearn.linear_model import Ridge
-    from sklearn.preprocessing import StandardScaler
-
+def partition(rows, horizon=5):
+    """Feature-time boundaries are shared by selection and final evaluation."""
     if any(r.get("source") != "RECORDED_MICROSTRUCTURE" for r in rows):
         raise ValueError("Pilot requires recorded microstructure evidence")
     if any(utc(r["known_at"]) < utc(r["at"]) + timedelta(seconds=horizon) for r in rows):
         raise ValueError("Label must be observed after its full horizon")
     if any(utc(a["at"]) > utc(b["at"]) for a, b in zip(rows, rows[1:], strict=False)):
         raise ValueError("Rows must be in chronological order")
+    if not rows:
+        return [[], [], []]
+    a, b = int(len(rows) * 0.6), int(len(rows) * 0.8)
+    return [
+        [r for r in rows[:a] if utc(r["known_at"]) < utc(rows[a]["at"])],
+        [r for r in rows[a:b] if utc(r["known_at"]) < utc(rows[b]["at"])],
+        rows[b:],
+    ]
+
+
+def train(rows, category="Sports", horizon=5, alpha=10):
+    import numpy as np
+    from sklearn.linear_model import Ridge
+    from sklearn.preprocessing import StandardScaler
+
+    groups = partition(rows, horizon)
+    if alpha not in (1, 10, 100):
+        raise ValueError("Alpha must be a pre-registered candidate")
     result = dict(
         status="INSUFFICIENT DATA",
         observations=len(rows),
@@ -94,12 +109,6 @@ def train(rows, category="Sports", horizon=5):
     )
     if len(rows) < 120 or result["markets"] < 3:
         return {**result, "reason": "Pilot requires 120 nonoverlapping observations and 3 markets"}
-    a, b = int(len(rows) * 0.6), int(len(rows) * 0.8)
-    groups = [
-        [r for r in rows[:a] if utc(r["known_at"]) < utc(rows[a]["at"])],
-        [r for r in rows[a:b] if utc(r["known_at"]) < utc(rows[b]["at"])],
-        rows[b:],
-    ]
     if min(map(len, groups)) < 20:
         return {**result, "reason": "Insufficient observations after chronological label purge"}
 
@@ -119,7 +128,7 @@ def train(rows, category="Sports", horizon=5):
 
     scaler = StandardScaler().fit(fill(xx))
     y = np.array([r["target"] for r in groups[0]])
-    model = Ridge(alpha=10).fit(scaler.transform(fill(xx)), y)
+    model = Ridge(alpha=alpha).fit(scaler.transform(fill(xx)), y)
     evidence, points = {}, []
     validation_errors = None
     for name, group in zip(("train", "validation", "test"), groups, strict=True):
@@ -170,7 +179,7 @@ def train(rows, category="Sports", horizon=5):
         market_ids=sorted({r["market"] for r in rows}),
         status="RESEARCH PILOT",
         enabled=False,
-        hyperparameters={"alpha": 10},
+        hyperparameters={"alpha": alpha},
         trained_at=utcnow().isoformat(),
         purpose="Within-universe future-price experiment; not terminal fair value or trade advice",
         limitations=[

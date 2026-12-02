@@ -138,33 +138,57 @@ jobs:
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage1-batch1.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-1-1
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage1-batch1.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage1-batch2 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage1-batch2.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-1-2
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage1-batch2.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage1-batch3 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage1-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage1-batch3.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-1-3
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage1-batch3.zip
           if-no-files-found: warn
           retention-days: 3
   collect2:
@@ -192,33 +216,57 @@ jobs:
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage2-batch1.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-2-1
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage2-batch1.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage2-batch2 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage2-batch2.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-2-2
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage2-batch2.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage2-batch3 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage2-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage2-batch3.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-2-3
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage2-batch3.zip
           if-no-files-found: warn
           retention-days: 3
   collect3:
@@ -246,33 +294,57 @@ jobs:
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage3-batch1.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-3-1
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage3-batch1.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage3-batch2 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage3-batch2.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-3-2
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage3-batch2.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage3-batch3 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage3-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage3-batch3.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-3-3
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage3-batch3.zip
           if-no-files-found: warn
           retention-days: 3
   collect4:
@@ -300,33 +372,57 @@ jobs:
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch1 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage4-batch1.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-4-1
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage4-batch1.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage4-batch2 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch2 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage4-batch2.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-4-2
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage4-batch2.zip
           if-no-files-found: warn
           retention-days: 3
       - name: stage4-batch3 bounded forward observations
         if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
         run: python -m research.overnight_run chunk --state overnight-state --label stage4-batch3 --seconds 2100 --interval 900 --wallets 30 --pages 2
         timeout-minutes: 37
+      - name: Preserve raw evidence and compact before the storage guard
+        if: ${{ !cancelled() && hashFiles('overnight-state/run.json') != '' }}
+        run: >-
+          python -m research.overnight_run compact --state overnight-state
+          --archive raw-archives/stage4-batch3.zip --if-over-mib 32
+        timeout-minutes: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: state-4-3
-          path: overnight-state/
+          path: |
+            overnight-state/
+            raw-archives/stage4-batch3.zip
           if-no-files-found: warn
           retention-days: 3
   final-checks:

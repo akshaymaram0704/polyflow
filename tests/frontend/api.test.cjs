@@ -18,3 +18,15 @@ test('mutations check HTTP failures and token stays in headers',async()=>{
  const api=createApi(async(url,opts)=>{assert.equal(opts.headers.Authorization,'Bearer operator');return{ok:false,status:401,json:async()=>({})};});
  api.authorize('operator');await assert.rejects(api.request('/copy/pause-all',{method:'POST'}),/401/);
 });
+
+test('research view distinguishes unavailable, improved and weaker saved evidence',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:v=>String(v??''),num:v=>String(v??'—'),date:v=>String(v??''),
+   badge:v=>String(v),metrics:()=>'',table:()=>''};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const model={id:'test',category:'Sports',horizon:5,evaluation:{},features:[],coefficients:[],limitations:[]};
+ assert.match(context.pilotReport(model),/has no saved baseline comparison/);
+ assert.match(context.pilotReport({...model,baseline_comparison:{beats_both:true}}),/had lower error than both price baselines/);
+ assert.match(context.pilotReport({...model,baseline_comparison:{beats_both:false}}),/did not beat both price baselines/);
+});

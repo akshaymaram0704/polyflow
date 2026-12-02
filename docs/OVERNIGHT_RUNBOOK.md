@@ -141,3 +141,29 @@ benchmark output and dataset metadata for fourteen days. Save them before expiry
 The GitHub Actions logs and job summary link the tested SHA and actual outcomes.
 A launch failure still publishes a failure report. A queued workflow or local
 checkpoint is never sufficient evidence for the power-off verdict.
+
+## Storage recovery added December 1
+
+The previous run reached its active-state guard. Before extending that state,
+archive it outside the active directory and verify the archive, then compact:
+
+```sh
+python -m research.overnight_run compact --state overnight-state --archive raw-archives/previous-state.zip
+python -m research.overnight_run renew --state overnight-state --hours 2
+python -m research.overnight_run chunk --state overnight-state --label additional-1 --seconds 1800
+```
+
+Run compaction while collection is stopped. It refuses existing archive paths,
+verifies every checkpointed file inside the ZIP before removing active raw
+responses, preserves all normalized observations and manifests, and keeps the
+initial/pilot raw payloads available for app replay. Completed batches remain
+completed. Keep every referenced archive; removing it would discard raw evidence.
+The active state records archive paths, names and SHA-256 fingerprints.
+
+Future remote batches compact at 32 MiB before the 48 MiB guard. Each `state-*`
+artifact uploads the resulting state **together with** any newly created raw
+archive. Some artifacts consequently contain `overnight-state/` and
+`raw-archives/` subdirectories; restore discovers `run.json` recursively. Save
+both subdirectories. Canonical decoded dataset hashes remain stable across
+platforms even when gzip headers differ. Heartbeats preserve completed-trial and
+failure counts across job restores.
