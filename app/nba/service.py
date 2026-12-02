@@ -492,7 +492,6 @@ async def view(session):
             select(DataState)
             .where(DataState.key.like("nba:slate:%"))
             .order_by(DataState.key.desc())
-            .limit(3)
         )
     ).all()
     observed = {r.key: r.value for r in observations}
@@ -518,21 +517,23 @@ async def view(session):
         and not 0 <= (now - timestamp(settlement_status["at"])).total_seconds() <= 300
     ):
         settlement_status["status"] = "STALE"
+    night_reports = [
+        nightly.report(
+            s.key.split(":")[-1],
+            s.value,
+            observed,
+            resolutions,
+            s.value.get("models", models),
+            now,
+        )
+        for s in slate_rows
+    ]
     return {
         **value,
         "health": health_view,
         "paper_plan": dict(bankroll.PLAN),
-        "nightly": [
-            nightly.report(
-                s.key.split(":")[-1],
-                s.value,
-                observed,
-                resolutions,
-                s.value.get("models", models),
-                now,
-            )
-            for s in slate_rows
-        ],
+        "nightly": night_reports[:7],
+        "weekly": nightly.week_report(night_reports, now),
         "settlement_health": settlement_status,
         "official_refresh": json.loads(
             (Path(settings.nba_archive_dir) / "official-refresh.json").read_text()

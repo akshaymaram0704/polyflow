@@ -103,3 +103,17 @@ test('nightly paper report keeps pending P&L absent and labels settled ROI',()=>
  assert.match(html,/\$300 starting capital/);assert.match(html,/\$20 flat entries/);
  assert.match(html,/Current test cash/);assert.match(html,/no automatic switch to real money/);
 });
+
+test('weekly paper totals preserve pending status and show the exact test dates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:String,num:String,money:v=>'$'+v,pct:v=>String(v*100)+'%',metrics:rows=>JSON.stringify(rows)};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const model={model:'Team model',realized_pnl:null,settled_roi:null,settled_stake:0,total_stake:20,
+ pending_stake:20,pending_bets:1,bets:1,wins:0,losses:0,fees:.5,no_bets:0,missed_games:0,waiting_games:2,
+ days:[{day:'2026-12-02',bets:1,wins:0,losses:0,realized_pnl:null,pending_stake:20}]};
+ const html=context.nbaWeekReport({start:'2026-12-02',end:'2026-12-08',note:'Fees included',recorded_days:1,
+ unrecorded_days:[],models:[model]});
+ assert.match(html,/2026-12-02 to 2026-12-08/);assert.match(html,/No settled bets/);
+ assert.match(html,/awaiting settlement/);assert.match(html,/\$20 pending/);
+ assert.doesNotMatch(html,/\$null|NaN/);assert.equal(context.nbaWeekReport(null),'');
+});

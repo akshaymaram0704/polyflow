@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.nba.nightly import report, update_slate
+from app.nba.nightly import report, update_slate, week_report
 from app.nba.sources import digest
 
 NOW = datetime(2026, 12, 3, 3, tzinfo=UTC)
@@ -121,6 +121,54 @@ def test_new_plan_excludes_legacy_entries_and_shows_cash_skip_reason():
     assert model["games"][0]["reason"] == "Cash exhausted"
     assert model["bankroll"]["available_cash"] == 300
     assert r["paper_plan"]["minimum_stake"] == 20
+
+
+def test_week_weights_stake_keeps_pending_separate_and_excludes_other_policies_and_dates():
+    from copy import deepcopy
+
+    from app.nba import bankroll
+
+    first = report("2026-12-02", {"paper_plan": bankroll.PLAN}, {}, {}, MODELS, NOW)
+    first["models"][0].update(
+        bets=1,
+        wins=1,
+        settled_bets=1,
+        total_stake=20,
+        settled_stake=20,
+        realized_pnl=20,
+        fees=0.5,
+    )
+    second = deepcopy(first)
+    second["day"] = "2026-12-03"
+    second["models"][0].update(
+        bets=3,
+        wins=0,
+        losses=2,
+        settled_bets=2,
+        pending_bets=1,
+        total_stake=60,
+        settled_stake=40,
+        pending_stake=20,
+        realized_pnl=-40,
+        fees=1.5,
+    )
+    # A changed model with the same label must remain its own cohort.
+    variant = {**second["models"][0], "model_id": "base-v2"}
+    second["models"].append(variant)
+    legacy = {**first, "day": "2026-12-01", "policy": "nba-forward-v1"}
+    later = {**first, "day": "2026-12-09"}
+    now = datetime(2026, 12, 5, 18, tzinfo=UTC)
+    week = week_report([later, second, legacy, first], now)
+    base, injury, changed = week["models"]
+    assert week["start"] == "2026-12-02" and week["end"] == "2026-12-08"
+    assert week["recorded_days"] == 2
+    assert week["unrecorded_days"] == ["2026-12-04", "2026-12-05"]
+    assert base["realized_pnl"] == -20 and base["fees"] == 2
+    assert base["total_stake"] == 80 and base["pending_stake"] == 20
+    assert base["settled_roi"] == pytest.approx(-20 / 60)
+    assert injury["realized_pnl"] is None and injury["settled_roi"] is None
+    assert changed["model_id"] == "base-v2" and changed["realized_pnl"] == -40
+    assert week_report([legacy], now) is None
 
 
 async def test_settlement_reconciliation_runs_without_schedule_collection(monkeypatch):

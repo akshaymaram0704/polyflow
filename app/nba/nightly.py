@@ -1,6 +1,6 @@
 """Per-night accounting of the immutable NBA research journal, including omissions."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 from app.nba import bankroll
@@ -146,4 +146,71 @@ def report(day, slate, observations, settlements, models, now):
         paper_plan=plan,
         note="Simulated entries include observed taker fees and a slippage buffer. "
         "Pending bets are excluded from settled ROI. A single night cannot establish an edge.",
+    )
+
+
+def week_report(nights, now):
+    """Initial seven calendar dates, grouped by exact policy/model with weighted ROI."""
+    eligible = sorted((n for n in nights if n["policy"] == bankroll.POLICY), key=lambda n: n["day"])
+    if not eligible:
+        return None
+    start = date.fromisoformat(eligible[0]["day"])
+    end = start + timedelta(days=6)
+    nights = [n for n in eligible if n["day"] <= end.isoformat()]
+    today = now.astimezone(ZoneInfo("America/New_York")).date()
+    recorded = {n["day"] for n in nights}
+    elapsed = [start + timedelta(days=i) for i in range(7) if start + timedelta(days=i) <= today]
+    models = {}
+    additive = (
+        "bets",
+        "wins",
+        "losses",
+        "settled_bets",
+        "pending_bets",
+        "no_bets",
+        "missed_games",
+        "waiting_games",
+        "total_stake",
+        "settled_stake",
+        "pending_stake",
+        "fees",
+    )
+    for night in nights:
+        for model in night["models"]:
+            total = models.setdefault(
+                model["model_id"],
+                dict(
+                    model_id=model["model_id"],
+                    model=model["model"],
+                    days=[],
+                    realized_pnl=0,
+                    **dict.fromkeys(additive, 0),
+                ),
+            )
+            total["days"].append(
+                {
+                    "day": night["day"],
+                    **{k: model[k] for k in additive},
+                    "realized_pnl": model["realized_pnl"],
+                }
+            )
+            for key in additive:
+                total[key] += model[key]
+            total["realized_pnl"] += model["realized_pnl"] or 0
+    for total in models.values():
+        total["realized_pnl"] = total["realized_pnl"] if total["settled_bets"] else None
+        total["settled_roi"] = (
+            total["realized_pnl"] / total["settled_stake"] if total["settled_stake"] else None
+        )
+    return dict(
+        start=start.isoformat(),
+        end=end.isoformat(),
+        policy=bankroll.POLICY,
+        recorded_days=len(recorded),
+        unrecorded_days=[d.isoformat() for d in elapsed if d.isoformat() not in recorded],
+        models=list(models.values()),
+        paper_only=True,
+        note="Initial seven-day paper test. Fees are already included in entry costs and P&L. "
+        "Pending stakes are excluded from settled ROI; "
+        "missing dates are not treated as zero-return days.",
     )

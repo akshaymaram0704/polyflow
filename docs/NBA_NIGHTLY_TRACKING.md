@@ -29,7 +29,7 @@ paper trades**, separate from the user account ledger. They do not submit Polyma
 orders or connect a wallet. Forecasts need not have confirmed starters to be recorded
 as research; lineup status and injury-source evidence are preserved with each entry.
 
-The NBA dashboard now retains the three most recent tracked slates. Each model shows
+The NBA dashboard now retains the seven most recent tracked slates. Each model shows
 locked picks, entry price, shares, cost, modeled entry fees, status, official winner
 and realized paper P&L. It also shows waiting, no-bet and missed counts so missing
 coverage cannot silently improve reported returns. Slates retain their original model
@@ -64,3 +64,11 @@ real-money execution. Keep evaluation models fixed; later training candidates re
 separate versioned forward cohorts. Report sample size, missing coverage, P&L, ROI
 and calibration before deciding whether more testing is needed. Model bankrolls
 are current balances across dates, while the game table and ROI are for the listed night.
+
+The seven-day dashboard summary is anchored to the first recorded date of this
+policy (December 2–8 for this run). It adds daily stakes, observed entry fees and
+realized net P&L by exact model ID, and divides net P&L by total settled stake.
+It never averages daily ROI, mixes model versions, subtracts fees twice, or counts
+pending bets as losses. Elapsed dates without a saved slate remain explicitly
+unrecorded; future dates are not reported as missing. The first-week summary remains
+available after its end, alongside the latest seven daily tables.
