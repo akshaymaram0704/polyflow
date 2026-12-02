@@ -85,3 +85,21 @@ test('NBA results distinguish outcome research from actionable picks',()=>{
  const html=context.nbaOutcomeReport({outcome_report:{games:2450,teams:30,splits:{test:{model:{games:516,log_loss:0,brier:0},home_rate:{log_loss:.69}}}},limitations:[]});
  assert.match(html,/No live picks or wallet orders/);assert.match(html,/Historical holdout reused/);assert.match(html,/"0","0.69","0"/);
 });
+
+test('nightly paper report keeps pending P&L absent and labels settled ROI',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:v=>String(v??''),num:String,money:v=>'$'+v,pct:v=>String(v*100)+'%',price:String,date:String,
+ metrics:rows=>JSON.stringify(rows),table:(h,rows)=>JSON.stringify(rows)};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const model={model:'Team model',bets:1,no_bets:0,missed_games:1,total_stake:10,pending_stake:10,realized_pnl:null,
+ settled_roi:null,wins:0,losses:0,settled_bets:0,pending_bets:1,waiting_games:0,fees:.25,expected_games:2,
+ games:[{game:{away_name:'Away',home_name:'Home',at:'2026-12-03T00:00:00Z'},outcome:'Home',cost:10,
+ entry_price:.4,shares:24,fees:.25,status:'PENDING SETTLEMENT',pnl:null}]};
+ model.bankroll={available_cash:280,pending_cost:20,equity_at_cost:300};
+ const html=context.nbaNightlyReport({day:'2026-12-02',note:'Paper only',paper_plan:{initial_capital:300,entry_budget:20,minimum_stake:20,maximum_stake:100,review_after_days:7},models:[model]});
+ assert.match(html,/No settled bets/);assert.match(html,/PENDING SETTLEMENT/);
+ assert.match(html,/Return on settled stake/);assert.doesNotMatch(html,/\$null|NaN/);
+ assert.match(html,/your paper portfolio is separate/);
+ assert.match(html,/\$300 starting capital/);assert.match(html,/\$20 flat entries/);
+ assert.match(html,/Current test cash/);assert.match(html,/no automatic switch to real money/);
+});

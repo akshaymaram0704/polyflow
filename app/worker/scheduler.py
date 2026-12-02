@@ -96,13 +96,25 @@ def build_scheduler() -> AsyncIOScheduler:
         from app.db.base import utcnow
         from app.nba.official import refresh as refresh_official
         from app.nba.roles import refresh as refresh_roles
-        from app.nba.service import refresh
+        from app.nba.service import reconcile, refresh
+
+        scheduler.add_job(
+            reconcile,
+            "interval",
+            minutes=2,
+            id="nba_settlements",
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=120,
+            next_run_time=utcnow(),
+        )
 
         scheduler.add_job(
             refresh_official,
             "interval",
             minutes=5,
             id="nba_official_report",
+            misfire_grace_time=300,
             max_instances=1,
             coalesce=True,
             next_run_time=utcnow(),
@@ -123,6 +135,7 @@ def build_scheduler() -> AsyncIOScheduler:
             "interval",
             seconds=30,
             id="nba_research",
+            misfire_grace_time=30,
             max_instances=1,
             coalesce=True,
             next_run_time=utcnow(),

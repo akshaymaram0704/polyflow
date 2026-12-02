@@ -109,7 +109,7 @@ def test_fees_can_remove_an_apparent_edge_and_fill_budget_includes_costs():
     x = compare(0.435, book(), FeeSchedule(0.05), NOW)
     assert x["break_even"] > 0.412
     assert 0.435 - 0.4 > 0.03 and not x["cost_qualified"]
-    assert 9.999 < x["cost"] <= 10
+    assert 19.999999 < x["cost"] <= 20
     assert x["conditional_profit"] == pytest.approx(0.435 * x["fill"]["shares"] - x["cost"])
     assert x["fee"]["rate"] == 0.05
 
@@ -285,7 +285,7 @@ async def test_collection_matches_both_sides_and_never_rewrites_frozen_game(monk
         monkeypatch.setattr(alpha, "utcnow", lambda: NOW)
         paper = await alpha.paper_markets(s)
         assert {"home", "away"} <= {item["asset"] for item in paper["items"]}
-        key = "nba:f:" + board["model_id"][:16] + ":test-game"
+        key = service.bankroll.journal_key(board["model_id"], "test-game")
         first = (await s.get(DataState, key)).value
     monkeypatch.setattr(service, "utcnow", lambda: NOW + timedelta(seconds=1))
     monkeypatch.setattr(
@@ -295,7 +295,7 @@ async def test_collection_matches_both_sides_and_never_rewrites_frozen_game(monk
     async with SessionLocal() as s:
         assert (await s.get(DataState, key)).value == first
         updated = (await s.get(DataState, "nba:board")).value
-        challenger_key = "nba:f:" + updated["challenger_model_id"][:16] + ":test-game"
+        challenger_key = service.bankroll.journal_key(updated["challenger_model_id"], "test-game")
         challenger = (await s.get(DataState, challenger_key)).value
         assert challenger["model_id"] != first["model_id"]
         assert len(challenger["outcomes"]) == 2 and not challenger["recommendation"]

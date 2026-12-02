@@ -4,10 +4,9 @@ import math
 from dataclasses import asdict
 
 from app.copying.simulator import evidence_time, simulate_fill
+from app.nba.bankroll import PLAN, POLICY
 from app.nba.model import timestamp
 from app.nba.sources import digest
-
-POLICY = "nba-forward-v1"
 
 
 def compare(probability, book, fee, now):
@@ -21,7 +20,7 @@ def compare(probability, book, fee, now):
     fill = simulate_fill(
         book,
         side="BUY",
-        budget=10,
+        budget=PLAN["entry_budget"],
         shares_limit=1e6,
         limit_price=min(0.999, ask + 0.03),
         fee=fee,
@@ -37,14 +36,18 @@ def compare(probability, book, fee, now):
         blockers.append(fill.reason)
     if ask - bid > 0.03000001:
         blockers.append("Spread exceeds 3 cents")
-    if cost < 9.5:
-        blockers.append("Less than 95% of the $10 budget fills")
+    # Six-decimal share precision can leave less than one microdollar unspent.
+    if cost < PLAN["minimum_stake"] - 1e-6:
+        blockers.append("Insufficient depth for the $20 minimum including fees")
+    if cost > PLAN["maximum_stake"]:
+        blockers.append("Cost exceeds the $100 stake ceiling")
     if not 0.12 <= ask <= 0.65:
         blockers.append("Outside the 12–65 cent research range")
     if breakeven is not None and probability - breakeven < 0.03:
         blockers.append("Less than 3 percentage points above break-even")
     return dict(
         probability=probability,
+        entry_budget=PLAN["entry_budget"],
         bid=bid,
         ask=ask,
         midpoint=(bid + ask) / 2,

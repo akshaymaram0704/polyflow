@@ -19,7 +19,7 @@ from app.db.evidence import DataState
 from app.db.models import Market
 from app.db.session import SessionLocal
 from app.logging import get_logger
-from app.nba import lineups
+from app.nba import bankroll, lineups, nightly
 from app.nba.availability_model import live_features
 from app.nba.edge import compare, forward_summary, freeze_candidate, settlement
 from app.nba.model import features, probability, timestamp
@@ -29,6 +29,7 @@ log = get_logger(__name__)
 DATA = Path(__file__).parent / "data"
 _source = None
 _running = asyncio.Lock()
+_settling = asyncio.Lock()
 
 
 async def upsert(session, key, value):
@@ -287,11 +288,43 @@ async def collect():
     _archive(dict(kind="cycle", at=now.isoformat(), games=comparisons))
     async with SessionLocal() as session:
         await lock(session)
-        for row in comparisons:
+        observations = {
+            r.key: r.value
+            for r in (await session.scalars(select(DataState).where(DataState.key.like("nba:f:%"))))
+        }
+        settlements = {
+            r.key.replace("nba:s:", "nba:f:", 1): r.value
+            for r in (await session.scalars(select(DataState).where(DataState.key.like("nba:s:%"))))
+        }
+        slate_key = "nba:slate:" + local.date().isoformat()
+        previous_slate = await session.get(DataState, slate_key)
+        slate_games = [g for g in games(today) if nightly.game_day(g) == local.date().isoformat()]
+        if slate_games:
+            slate_value = dict(previous_slate.value) if previous_slate else {}
+            slate_value.setdefault("paper_plan", dict(bankroll.PLAN))
+            slate_value.setdefault(
+                "models",
+                [
+                    dict(key="baseline", label="Team model", id=artifact["model_id"]),
+                    dict(
+                        key="availability",
+                        label="Availability challenger",
+                        id=candidate["model_id"],
+                    ),
+                ],
+            )
+            await upsert(
+                session,
+                slate_key,
+                nightly.update_slate(slate_value, slate_games, comparisons, now),
+            )
+        for row in sorted(comparisons, key=lambda r: (r["game"]["at"], r["game"]["id"])):
             frozen = freeze_candidate(row, now)
-            key = f"nba:f:{artifact['model_id'][:16]}:{row['game']['id']}"
+            key = bankroll.journal_key(artifact["model_id"], row["game"]["id"])
             if frozen and not await session.get(DataState, key):
+                frozen = bankroll.reserve(frozen, observations, settlements)
                 session.add(DataState(key=key, value=frozen))
+                observations[key] = frozen
             challenger = row.get("challenger", {})
             if len(challenger.get("outcomes", [])) == 2:
                 alternative = {
@@ -300,9 +333,11 @@ async def collect():
                     "sources": {**row["sources"], "availability_inputs": challenger["inputs"]},
                 }
                 frozen = freeze_candidate(alternative, now)
-                key = f"nba:f:{candidate['model_id'][:16]}:{row['game']['id']}"
+                key = bankroll.journal_key(candidate["model_id"], row["game"]["id"])
                 if frozen and not await session.get(DataState, key):
+                    frozen = bankroll.reserve(frozen, observations, settlements)
                     session.add(DataState(key=key, value=frozen))
+                    observations[key] = frozen
         await upsert(session, "nba:official", dict(reports=reports))
         # A failed fetch revokes active confirmation, but preserves prior first-observed evidence.
         if lineup_snapshot:
@@ -341,7 +376,26 @@ async def collect():
             ),
         )
         await session.commit()
-    await resolve()
+
+
+async def reconcile():
+    """Settlement collection runs even when the schedule/injury collector fails."""
+    if not settings.nba_enabled or settings.use_fixtures or _settling.locked():
+        return
+    async with _settling:
+        try:
+            counts = await resolve()
+            status = dict(
+                status="DEGRADED" if counts["errors"] else "CHECKED",
+                at=utcnow().isoformat(),
+                **counts,
+            )
+        except Exception as exc:
+            status = dict(status="ERROR", at=utcnow().isoformat(), error=str(exc)[:250])
+            log.warning("NBA settlement pass failed: %s", str(exc)[:250])
+        async with SessionLocal() as session:
+            await upsert(session, "nba:settlement_health", status)
+            await session.commit()
 
 
 def _archive(value):
@@ -353,6 +407,7 @@ def _archive(value):
 
 
 async def resolve():
+    counts = dict(checked=0, resolved=0, errors=0)
     async with SessionLocal() as session:
         rows = (
             (await session.execute(select(DataState).where(DataState.key.like("nba:f:%"))))
@@ -362,14 +417,17 @@ async def resolve():
         pending = []
         for r in rows:
             if timestamp(r.value["game"]["at"]) < utcnow() - timedelta(
-                hours=4
+                hours=2
             ) and not await session.get(DataState, r.key.replace("nba:f:", "nba:s:", 1)):
-                pending.append((r.key, r.value))
-    for key, frozen in pending[:30]:
+                checked = await session.get(DataState, r.key.replace("nba:f:", "nba:c:", 1))
+                pending.append((checked.value["at"] if checked else "", r.key, r.value))
+    for _, key, frozen in sorted(pending, key=lambda r: (r[0], r[1]))[:30]:
+        counts["checked"] += 1
         try:
             raw = await get_client().get_resolution(frozen["condition"])
             result = settlement(frozen, raw)
             if result:
+                counts["resolved"] += 1
                 async with SessionLocal() as session:
                     await lock(session)
                     settled_key = key.replace("nba:f:", "nba:s:", 1)
@@ -382,7 +440,15 @@ async def resolve():
                         )
                     await session.commit()
         except Exception as exc:
+            counts["errors"] += 1
             log.warning("NBA settlement unavailable: %s", str(exc)[:200])
+        finally:
+            async with SessionLocal() as session:
+                await upsert(
+                    session, key.replace("nba:f:", "nba:c:", 1), dict(at=utcnow().isoformat())
+                )
+                await session.commit()
+    return counts
 
 
 async def view(session):
@@ -421,9 +487,53 @@ async def view(session):
         .scalars()
         .all()
     )
+    slate_rows = (
+        await session.scalars(
+            select(DataState)
+            .where(DataState.key.like("nba:slate:%"))
+            .order_by(DataState.key.desc())
+            .limit(3)
+        )
+    ).all()
+    observed = {r.key: r.value for r in observations}
+    resolutions = {r.key.replace("nba:s:", "nba:f:", 1): r.value for r in settled}
+    models = [
+        dict(
+            key="baseline",
+            label="Team model",
+            id=json.loads((DATA / "model.json").read_text())["model_id"],
+        ),
+        dict(
+            key="availability",
+            label="Availability challenger",
+            id=json.loads((DATA / "availability-model.json").read_text())["model_id"],
+        ),
+    ]
+    settlement_health = await session.get(DataState, "nba:settlement_health")
+    settlement_status = (
+        dict(settlement_health.value) if settlement_health else {"status": "NOT STARTED"}
+    )
+    if (
+        settlement_health
+        and not 0 <= (now - timestamp(settlement_status["at"])).total_seconds() <= 300
+    ):
+        settlement_status["status"] = "STALE"
     return {
         **value,
         "health": health_view,
+        "paper_plan": dict(bankroll.PLAN),
+        "nightly": [
+            nightly.report(
+                s.key.split(":")[-1],
+                s.value,
+                observed,
+                resolutions,
+                s.value.get("models", models),
+                now,
+            )
+            for s in slate_rows
+        ],
+        "settlement_health": settlement_status,
         "official_refresh": json.loads(
             (Path(settings.nba_archive_dir) / "official-refresh.json").read_text()
         )
@@ -436,11 +546,17 @@ async def view(session):
                 r.key: r.value
                 for r in observations
                 if r.value["model_id"] == value.get("challenger_model_id")
+                and r.value.get("policy") == bankroll.POLICY
             },
             {r.key.replace("nba:s:", "nba:f:", 1): r.value for r in settled},
         ),
         "forward": forward_summary(
-            {r.key: r.value for r in observations if r.value["model_id"] == value.get("model_id")},
+            {
+                r.key: r.value
+                for r in observations
+                if r.value["model_id"] == value.get("model_id")
+                and r.value.get("policy") == bankroll.POLICY
+            },
             {r.key.replace("nba:s:", "nba:f:", 1): r.value for r in settled},
         ),
         "recommendations": [],

@@ -515,36 +515,40 @@ footer a {
 
 /* Keep NBA probability, execution cost and action together on narrow screens. */
 @media (max-width: 700px) {
-  :is(.nba-game, .nba-challenger) > .table-wrap { overflow: visible; }
-  :is(.nba-game, .nba-challenger) > .table-wrap table,
-  :is(.nba-game, .nba-challenger) > .table-wrap tbody { display: block; width: 100%; }
-  :is(.nba-game, .nba-challenger) > .table-wrap thead {
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap { overflow: visible; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap table,
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap tbody { display: block; width: 100%; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  :is(.nba-game, .nba-challenger) > .table-wrap tbody tr {
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     border-bottom: 1px solid var(--line);
     padding: 12px 0;
   }
-  :is(.nba-game, .nba-challenger) > .table-wrap td {
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td {
     display: block;
     padding: 10px;
     border: 0;
     overflow-wrap: anywhere;
     font-size: 14px;
   }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:first-child { grid-column: 1 / -1; font-weight: 700; font-size: 18px; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:last-child { grid-column: 1 / -1; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td::before { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(2)::before { content: 'Model win estimate'; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(3)::before { content: 'Buy price / break-even'; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(4)::before { content: 'Conditional return on $10'; }
-  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(5)::before { content: 'Next step'; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:first-child { grid-column: 1 / -1; font-weight: 700; font-size: 18px; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:last-child { grid-column: 1 / -1; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td::before { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:nth-child(2)::before { content: 'Model win estimate'; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:nth-child(3)::before { content: 'Buy price / break-even'; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:nth-child(4)::before { content: 'Conditional return (entry budget)'; }
+  :is(.nba-game, .nba-challenger, .nba-nightly) > .table-wrap td:nth-child(5)::before { content: 'Next step'; }
   .nba-challenger > .table-wrap td:nth-child(2)::before { content: 'Availability win estimate'; }
   .nba-challenger > .table-wrap td:nth-child(3)::before { content: 'Break-even after costs'; }
+  .nba-nightly > .table-wrap td:nth-child(2)::before { content: 'Locked pick'; }
+  .nba-nightly > .table-wrap td:nth-child(3)::before { content: 'Entry / stake'; }
+  .nba-nightly > .table-wrap td:nth-child(4)::before { content: 'Status'; }
+  .nba-nightly > .table-wrap td:nth-child(5)::before { content: 'Realized net P&L'; }
 }
