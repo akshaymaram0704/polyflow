@@ -9,7 +9,7 @@ WORKDIR /app
 
 # Install dependencies first (better layer caching).
 COPY pyproject.toml README.md ./
-RUN pip install --upgrade pip && pip install .
+RUN pip install --upgrade pip && pip install '.[nba]'
 
 # Copy the application.
 COPY app ./app

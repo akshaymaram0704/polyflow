@@ -35,8 +35,11 @@ class Sources:
         self.root.mkdir(parents=True, exist_ok=True)
         self.cache = {}
 
-    async def get(self, client, url, *, params=None, ttl=0):
-        key = digest([url, params])
+    async def get_text(self, client, url, *, ttl=0):
+        return await self.get(client, url, ttl=ttl, text=True)
+
+    async def get(self, client, url, *, params=None, ttl=0, text=False):
+        key = digest([url, params, text])
         now = datetime.now(UTC)
         cached = self.cache.get(key)
         if cached and (now - timestamp(cached[1]["received_at"])).total_seconds() < ttl:
@@ -47,13 +50,13 @@ class Sources:
         response.raise_for_status()
         raw = response.content
         fingerprint = hashlib.sha256(raw).hexdigest()
-        path = self.root / (fingerprint + ".json.gz")
+        path = self.root / (fingerprint + (".html.gz" if text else ".json.gz"))
         if not path.exists():
             path.write_bytes(gzip.compress(raw))
         receipt = dict(
             url=str(response.url), received_at=datetime.now(UTC).isoformat(), sha256=fingerprint
         )
-        data = response.json()
+        data = response.text if text else response.json()
         self.cache[key] = data, receipt
         with (self.root / "receipts.jsonl").open("a") as stream:
             stream.write(json.dumps(receipt) + "\n")

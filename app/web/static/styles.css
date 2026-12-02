@@ -515,34 +515,36 @@ footer a {
 
 /* Keep NBA probability, execution cost and action together on narrow screens. */
 @media (max-width: 700px) {
-  .nba-game > .table-wrap { overflow: visible; }
-  .nba-game > .table-wrap table,
-  .nba-game > .table-wrap tbody { display: block; width: 100%; }
-  .nba-game > .table-wrap thead {
+  :is(.nba-game, .nba-challenger) > .table-wrap { overflow: visible; }
+  :is(.nba-game, .nba-challenger) > .table-wrap table,
+  :is(.nba-game, .nba-challenger) > .table-wrap tbody { display: block; width: 100%; }
+  :is(.nba-game, .nba-challenger) > .table-wrap thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .nba-game > .table-wrap tbody tr {
+  :is(.nba-game, .nba-challenger) > .table-wrap tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     border-bottom: 1px solid var(--line);
     padding: 12px 0;
   }
-  .nba-game > .table-wrap td {
+  :is(.nba-game, .nba-challenger) > .table-wrap td {
     display: block;
     padding: 10px;
     border: 0;
     overflow-wrap: anywhere;
     font-size: 14px;
   }
-  .nba-game > .table-wrap td:first-child { grid-column: 1 / -1; font-weight: 700; font-size: 18px; }
-  .nba-game > .table-wrap td:last-child { grid-column: 1 / -1; }
-  .nba-game > .table-wrap td::before { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-  .nba-game > .table-wrap td:nth-child(2)::before { content: 'Model win estimate'; }
-  .nba-game > .table-wrap td:nth-child(3)::before { content: 'Buy price / break-even'; }
-  .nba-game > .table-wrap td:nth-child(4)::before { content: 'Conditional return on $10'; }
-  .nba-game > .table-wrap td:nth-child(5)::before { content: 'Next step'; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:first-child { grid-column: 1 / -1; font-weight: 700; font-size: 18px; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:last-child { grid-column: 1 / -1; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td::before { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(2)::before { content: 'Model win estimate'; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(3)::before { content: 'Buy price / break-even'; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(4)::before { content: 'Conditional return on $10'; }
+  :is(.nba-game, .nba-challenger) > .table-wrap td:nth-child(5)::before { content: 'Next step'; }
+  .nba-challenger > .table-wrap td:nth-child(2)::before { content: 'Availability win estimate'; }
+  .nba-challenger > .table-wrap td:nth-child(3)::before { content: 'Break-even after costs'; }
 }

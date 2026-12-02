@@ -19,6 +19,8 @@ from app.db.evidence import DataState
 from app.db.models import Market
 from app.db.session import SessionLocal
 from app.logging import get_logger
+from app.nba import lineups
+from app.nba.availability_model import live_features
 from app.nba.edge import compare, forward_summary, freeze_candidate, settlement
 from app.nba.model import features, probability, timestamp
 from app.nba.sources import ESPN, Sources, availability, digest, event_slug, games, match_market
@@ -67,7 +69,25 @@ async def collect():
     receipts = []
     official_path = Path(settings.nba_archive_dir) / "official-injuries.json"
     official = json.loads(official_path.read_text()) if official_path.exists() else None
+    candidate = json.loads((DATA / "availability-model.json").read_text())
+    role_path = Path(settings.nba_archive_dir) / "player-roles.json"
+    roles = json.loads(role_path.read_text()) if role_path.exists() else None
+    async with SessionLocal() as session:
+        previous = await session.get(DataState, "nba:lineups")
+        previous_lineups = previous.value if previous else None
+        prior = await session.get(DataState, "nba:official")
+        reports = prior.value.get("reports", []) if prior else []
+    if official and official.get("sha256") not in {r.get("sha256") for r in reports}:
+        reports.append(official)
+    reports = [r for r in reports if now - timedelta(days=2) <= timestamp(r["published_at"]) <= now]
+    lineup_snapshot = None
+    lineup_error = None
     async with httpx.AsyncClient() as http:
+        try:
+            html, lreceipt = await _source.get_text(http, lineups.URL, ttl=60)
+            lineup_snapshot = lineups.parse(html, lreceipt, previous_lineups)
+        except Exception as exc:
+            lineup_error = str(exc)[:250]
         start_year = local.year if local.month >= 10 else local.year - 1
         # Limit collection to the current season, including prior calendar year.
         year, month = start_year, 10
@@ -102,6 +122,7 @@ async def collect():
         all_games.update(current)
         rows = features(sorted([*all_games.values(), *upcoming], key=lambda g: (g["at"], g["id"])))
         predictions = {r["id"]: probability(artifact, r["x"]) for r in rows}
+        base_features = {r["id"]: r["x"] for r in rows}
         gate = asyncio.Semaphore(3)
 
         async def one(game):
@@ -125,7 +146,27 @@ async def collect():
                     row["availability"] = availability(
                         game, injuries, injury_receipt, summary, sreceipt, official
                     )
-                    row["blockers"].append("Starting lineups are not confirmed")
+                    lineups.attach(row["availability"], game, lineup_snapshot, utcnow())
+                    if not row["availability"]["lineups_confirmed"]:
+                        row["blockers"].append(
+                            "Starting lineups are not confirmed or have a source conflict"
+                        )
+                    row["challenger"] = dict(
+                        model_id=candidate["model_id"], outcomes=[], recommendation=False
+                    )
+                    try:
+                        extra, inputs = live_features(
+                            game, row["availability"], reports, roles, utcnow()
+                        )
+                        row["challenger"].update(
+                            home_probability=probability(
+                                candidate, base_features[game["id"]] + extra
+                            ),
+                            inputs=inputs,
+                            status="EXPERIMENTAL; no demonstrated improvement",
+                        )
+                    except ValueError as exc:
+                        row["challenger"].update(status="UNAVAILABLE", reason=str(exc))
                     if (
                         official is None
                         or not 0
@@ -201,6 +242,18 @@ async def collect():
                                 **compare(p, book, fee, utcnow()),
                             )
                         )
+                        if "home_probability" in row["challenger"]:
+                            cp = row["challenger"]["home_probability"]
+                            row["challenger"]["outcomes"].append(
+                                dict(
+                                    asset=token,
+                                    outcome=outcome,
+                                    side=side,
+                                    **compare(
+                                        cp if side == "home" else 1 - cp, book, fee, utcnow()
+                                    ),
+                                )
+                            )
                     # Ensure exact NBA outcomes are available in the existing manual paper flow.
                     async with SessionLocal() as session:
                         normalized = normalize_market({**raw, "category": "Sports"})
@@ -225,6 +278,8 @@ async def collect():
                 except Exception as exc:
                     row["error"] = str(exc)[:250]
                     row["outcomes"] = []
+                    if row.get("challenger"):
+                        row["challenger"]["outcomes"] = []
                 return row
 
         comparisons = await asyncio.gather(*(one(g) for g in upcoming))
@@ -237,6 +292,21 @@ async def collect():
             key = f"nba:f:{artifact['model_id'][:16]}:{row['game']['id']}"
             if frozen and not await session.get(DataState, key):
                 session.add(DataState(key=key, value=frozen))
+            challenger = row.get("challenger", {})
+            if len(challenger.get("outcomes", [])) == 2:
+                alternative = {
+                    **row,
+                    **challenger,
+                    "sources": {**row["sources"], "availability_inputs": challenger["inputs"]},
+                }
+                frozen = freeze_candidate(alternative, now)
+                key = f"nba:f:{candidate['model_id'][:16]}:{row['game']['id']}"
+                if frozen and not await session.get(DataState, key):
+                    session.add(DataState(key=key, value=frozen))
+        await upsert(session, "nba:official", dict(reports=reports))
+        # A failed fetch revokes active confirmation, but preserves prior first-observed evidence.
+        if lineup_snapshot:
+            await upsert(session, "nba:lineups", lineup_snapshot)
         await upsert(
             session,
             "nba:board",
@@ -247,6 +317,11 @@ async def collect():
                 result_sources=receipts,
                 schedule_source=game_receipt,
                 model_id=artifact["model_id"],
+                lineup_error=lineup_error,
+                challenger_model_id=candidate["model_id"],
+                challenger_available=sum(
+                    len(r.get("challenger", {}).get("outcomes", [])) == 2 for r in comparisons
+                ),
             ),
         )
         await upsert(
@@ -321,7 +396,17 @@ async def view(session):
     for row in value["games"]:
         if timestamp(row["game"]["at"]) <= now:
             row["blockers"].append("Game has started; pregame comparison expired")
-        for outcome in row["outcomes"]:
+        context = row.get("availability", {})
+        observed = context.get("lineup_source", {}).get("received_at")
+        if (
+            not observed
+            or not 0 <= (now - timestamp(observed)).total_seconds() <= 300
+            or timestamp(row["game"]["at"]) <= now
+        ):
+            context["lineups_confirmed"] = False
+            for team in context.get("teams", []):
+                team["lineup_status"] = "EXPIRED" if observed else "UNAVAILABLE"
+        for outcome in row["outcomes"] + row.get("challenger", {}).get("outcomes", []):
             outcome["fresh"] = (
                 0 <= (now - timestamp(outcome["quoted_at"])).total_seconds() <= 45
                 and timestamp(row["game"]["at"]) > now
@@ -339,7 +424,21 @@ async def view(session):
     return {
         **value,
         "health": health_view,
+        "official_refresh": json.loads(
+            (Path(settings.nba_archive_dir) / "official-refresh.json").read_text()
+        )
+        if (Path(settings.nba_archive_dir) / "official-refresh.json").exists()
+        else {"status": "NOT STARTED"},
         "evaluation": json.loads((DATA / "evaluation.json").read_text()),
+        "availability_evaluation": json.loads((DATA / "availability-evaluation.json").read_text()),
+        "availability_forward": forward_summary(
+            {
+                r.key: r.value
+                for r in observations
+                if r.value["model_id"] == value.get("challenger_model_id")
+            },
+            {r.key.replace("nba:s:", "nba:f:", 1): r.value for r in settled},
+        ),
         "forward": forward_summary(
             {r.key: r.value for r in observations if r.value["model_id"] == value.get("model_id")},
             {r.key.replace("nba:s:", "nba:f:", 1): r.value for r in settled},
@@ -348,6 +447,7 @@ async def view(session):
         "promotion_enabled": False,
         "note": (
             "Research comparisons only. An apparent price difference is not a validated edge. "
-            "Current player availability is not in the trained model."
+            "The team model is unchanged. The separate availability challenger "
+            "has not demonstrated improvement."
         ),
     }

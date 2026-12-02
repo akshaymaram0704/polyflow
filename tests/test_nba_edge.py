@@ -288,9 +288,24 @@ async def test_collection_matches_both_sides_and_never_rewrites_frozen_game(monk
         key = "nba:f:" + board["model_id"][:16] + ":test-game"
         first = (await s.get(DataState, key)).value
     monkeypatch.setattr(service, "utcnow", lambda: NOW + timedelta(seconds=1))
+    monkeypatch.setattr(
+        service, "live_features", lambda *args: ([0.0] * 6, {"cutoff": NOW.isoformat()})
+    )
     await service.collect()
     async with SessionLocal() as s:
         assert (await s.get(DataState, key)).value == first
+        updated = (await s.get(DataState, "nba:board")).value
+        challenger_key = "nba:f:" + updated["challenger_model_id"][:16] + ":test-game"
+        challenger = (await s.get(DataState, challenger_key)).value
+        assert challenger["model_id"] != first["model_id"]
+        assert len(challenger["outcomes"]) == 2 and not challenger["recommendation"]
+        assert challenger["outcomes"][0]["fee"] == first["outcomes"][0]["fee"]
+    monkeypatch.setattr(
+        service, "live_features", lambda *args: ([1.0] * 6, {"cutoff": NOW.isoformat()})
+    )
+    await service.collect()
+    async with SessionLocal() as s:
+        assert (await s.get(DataState, challenger_key)).value == challenger
 
 
 def test_forward_summary_separates_unresolved_games():

@@ -94,7 +94,29 @@ def build_scheduler() -> AsyncIOScheduler:
         scheduler.add_job(job, "interval", seconds=seconds, id=name, max_instances=1, coalesce=True)
     if settings.nba_enabled:
         from app.db.base import utcnow
+        from app.nba.official import refresh as refresh_official
+        from app.nba.roles import refresh as refresh_roles
         from app.nba.service import refresh
+
+        scheduler.add_job(
+            refresh_official,
+            "interval",
+            minutes=5,
+            id="nba_official_report",
+            max_instances=1,
+            coalesce=True,
+            next_run_time=utcnow(),
+        )
+
+        scheduler.add_job(
+            refresh_roles,
+            "interval",
+            hours=6,
+            id="nba_player_roles",
+            max_instances=1,
+            coalesce=True,
+            next_run_time=utcnow(),
+        )
 
         scheduler.add_job(
             refresh,

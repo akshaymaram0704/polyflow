@@ -39,3 +39,15 @@ python -m research.nba_outcomes --source /path/to/nba-source --out /path/to/new-
 ```
 
 NBA collection resumes verified monthly files. A completed frozen experiment is reused, not tuned again; changing its data/code requires a new output directory. Preserve source manifests and immutable DB snapshots. See `NBA_OUTCOME_PROTOCOL.md` and `PRICE_PILOT_PROTOCOL.md` for target definitions, baselines, split rules and promotion limits.
+
+
+## NBA availability worker
+
+With `POLYFLOW_NBA_ENABLED=true`, the worker polls RotoWire lineups each minute,
+compares exact NBA moneylines every 30 seconds, attempts official NBA PDF discovery
+every five minutes, and refreshes prior-player role facts every six hours. Docker
+includes the optional `nba` dependencies. Retain the NBA archive volume. Direct NBA
+index access returned HTTP 403 locally; failed fetches do not refresh an old report's
+timestamp. Incomplete/stale sources disable the separate availability challenger.
+See `NBA_AVAILABILITY_RESULTS_2026-12-02.md` for the negative first experiment result,
+source limitations and exact reproduction procedure.

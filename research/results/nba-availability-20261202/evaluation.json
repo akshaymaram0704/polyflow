@@ -1,0 +1,253 @@
+{
+  "challenger": {
+    "accuracy": 0.6666666666666666,
+    "brier": 0.21619505422569193,
+    "games": 246,
+    "log_loss": 0.6230957263968271,
+    "reliability": [
+      {
+        "count": 1,
+        "lower": 0.0,
+        "mean_probability": 0.07723962928988358,
+        "outcome_rate": 0.0
+      },
+      {
+        "count": 18,
+        "lower": 0.1,
+        "mean_probability": 0.17324469159268205,
+        "outcome_rate": 0.1111111111111111
+      },
+      {
+        "count": 24,
+        "lower": 0.2,
+        "mean_probability": 0.251664660491917,
+        "outcome_rate": 0.4166666666666667
+      },
+      {
+        "count": 32,
+        "lower": 0.30000000000000004,
+        "mean_probability": 0.35369534233849453,
+        "outcome_rate": 0.375
+      },
+      {
+        "count": 33,
+        "lower": 0.4,
+        "mean_probability": 0.44503707265679254,
+        "outcome_rate": 0.3939393939393939
+      },
+      {
+        "count": 30,
+        "lower": 0.5,
+        "mean_probability": 0.5625949405437086,
+        "outcome_rate": 0.6
+      },
+      {
+        "count": 45,
+        "lower": 0.6000000000000001,
+        "mean_probability": 0.6488186121135099,
+        "outcome_rate": 0.6444444444444445
+      },
+      {
+        "count": 30,
+        "lower": 0.7000000000000001,
+        "mean_probability": 0.7468765461264124,
+        "outcome_rate": 0.6333333333333333
+      },
+      {
+        "count": 28,
+        "lower": 0.8,
+        "mean_probability": 0.8472060562737249,
+        "outcome_rate": 0.8214285714285714
+      },
+      {
+        "count": 5,
+        "lower": 0.9,
+        "mean_probability": 0.9171287490458448,
+        "outcome_rate": 0.8
+      }
+    ]
+  },
+  "date_block_interval": [
+    -0.023297211834114602,
+    0.017021183238890247
+  ],
+  "eligible_test_games": 246,
+  "exclusions": {
+    "identity_or_tipoff": 12,
+    "no_complete_pregame_snapshot": 255
+  },
+  "limitations": [
+    "Archive is retrospective and may contain revisions or omitted players.",
+    "Both teams must have reported players; coverage is a selected subset.",
+    "Current-season outcomes have already been examined; this is not an untouched test.",
+    "Associations are not causal injury effects; confirmed lineups are not training features.",
+    "Historical executable Polymarket prices and fees are unavailable."
+  ],
+  "log_loss_improvement": -0.0025401736425171967,
+  "model_id": "fda60a67b671baafe9bc5c865e7f9a40154e9069f3dd75e8177796e2a696de5a",
+  "paired_baseline": {
+    "accuracy": 0.6951219512195121,
+    "brier": 0.21459679470496199,
+    "games": 246,
+    "log_loss": 0.62055555275431,
+    "reliability": [
+      {
+        "count": 1,
+        "lower": 0.0,
+        "mean_probability": 0.08888142896756418,
+        "outcome_rate": 0.0
+      },
+      {
+        "count": 20,
+        "lower": 0.1,
+        "mean_probability": 0.1589030001929172,
+        "outcome_rate": 0.25
+      },
+      {
+        "count": 26,
+        "lower": 0.2,
+        "mean_probability": 0.2556623527038343,
+        "outcome_rate": 0.34615384615384615
+      },
+      {
+        "count": 34,
+        "lower": 0.30000000000000004,
+        "mean_probability": 0.3443065087923654,
+        "outcome_rate": 0.3235294117647059
+      },
+      {
+        "count": 24,
+        "lower": 0.4,
+        "mean_probability": 0.4414456951314736,
+        "outcome_rate": 0.2916666666666667
+      },
+      {
+        "count": 36,
+        "lower": 0.5,
+        "mean_probability": 0.5596533195770917,
+        "outcome_rate": 0.6944444444444444
+      },
+      {
+        "count": 46,
+        "lower": 0.6000000000000001,
+        "mean_probability": 0.6553285389899084,
+        "outcome_rate": 0.6521739130434783
+      },
+      {
+        "count": 28,
+        "lower": 0.7000000000000001,
+        "mean_probability": 0.7501997543951747,
+        "outcome_rate": 0.5714285714285714
+      },
+      {
+        "count": 25,
+        "lower": 0.8,
+        "mean_probability": 0.8550854972921965,
+        "outcome_rate": 0.88
+      },
+      {
+        "count": 6,
+        "lower": 0.9,
+        "mean_probability": 0.9177935784937757,
+        "outcome_rate": 0.8333333333333334
+      }
+    ]
+  },
+  "production_promotion": false,
+  "profitability": null,
+  "sources": [
+    {
+      "received_at": "2026-12-02T20:32:16.641929+00:00",
+      "sha256": "8ed46aa22ca432ac63cbca2ae47ea86bfc515f98d69311c0330bbfe0f29b8428",
+      "url": "https://basketball-data.billmill.org/nba/stats/injury_report/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.703545+00:00",
+      "sha256": "51be2de52c60a6a5fcc7754c31679825c8bc0a330e6d70ee02add7fa36329949",
+      "url": "https://basketball-data.billmill.org/nba/stats/injury_report/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.579331+00:00",
+      "sha256": "dbabb8ae147f95c107c1cc57da5e618be129038235c9ed542c010317aa2a1a51",
+      "url": "https://basketball-data.billmill.org/nba/stats/injury_report/season=2027/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.992812+00:00",
+      "sha256": "e974d0e94025b1bbb00af90441f943938230122304c9677c850dc134cff1d3bb",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.967862+00:00",
+      "sha256": "df9cd24ad752c306a08ef2dbd7bd9160335db507b96efa9ce1650d951392f801",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.849166+00:00",
+      "sha256": "004a8d275daf64d1fa17c512b77fc2e2984ea4077e10699250279b7b24816505",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2027/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.170915+00:00",
+      "sha256": "17b810dce181fcf3abf29952663471744ab1a5d17270142db97fc38ccd277933",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_seasons/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.211339+00:00",
+      "sha256": "5f3833754823f1c79a77c7896bea84918d32d994ba38a54c521979ef49694bdf",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_seasons/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.251283+00:00",
+      "sha256": "b38fe14059069dd78d02cb3bbc9c911df9bc7bda018aa5ac157080e7bde685fd",
+      "url": "https://basketball-data.billmill.org/nba/stats/player_seasons/season=2027/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:16.989288+00:00",
+      "sha256": "c45aad8cd05b807f8a788f072f5ed355799846f5a5f275ab982ed23c839eb5c6",
+      "url": "https://basketball-data.billmill.org/nba/stats/schedule/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.042025+00:00",
+      "sha256": "e1e69a838d2663ba1d4a303893aeff8d513beff7411ebd8199af8adf30130609",
+      "url": "https://basketball-data.billmill.org/nba/stats/schedule/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.095220+00:00",
+      "sha256": "f5eb5b75e2d3592e1a9f96fccdbf4408458a0eab1a7d1f68242c0240f96825fc",
+      "url": "https://basketball-data.billmill.org/nba/stats/schedule/season=2027/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.312588+00:00",
+      "sha256": "eb3d357ecf0914211c3d62bfd56a020fd61c4853efa925949a4ad9cf0b570397",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.298336+00:00",
+      "sha256": "78cb539ad03d9facac58837f0d1938e734fcd62b35d6e5f86206a570c645b2e3",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.320621+00:00",
+      "sha256": "f3863ca1504bb8668ab661beb8350109799ab57cb6fc9445b0193405a2bb12b3",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2027/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.089480+00:00",
+      "sha256": "31c2ca82c73bd4f22d15eca1d0d2c1ce9b9caea04d63ed5a0bc076076352566d",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_seasons/season=2025/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.115885+00:00",
+      "sha256": "b51902fe7c68d5459c6531a8471afc8a7faee795677ff90cc530a32803bfaee7",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_seasons/season=2026/data.parquet"
+    },
+    {
+      "received_at": "2026-12-02T20:32:17.191055+00:00",
+      "sha256": "4489593e08f9fda69830d9f08a7fc263d10c4f3102bb59adbe3043168367592c",
+      "url": "https://basketball-data.billmill.org/nba/stats/team_seasons/season=2027/data.parquet"
+    }
+  ],
+  "status": "EXPLORATORY \u2014 REUSED CURRENT-SEASON OUTCOMES",
+  "total_test_games": 302,
+  "training_games": 2239
+}
