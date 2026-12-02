@@ -92,4 +92,17 @@ def build_scheduler() -> AsyncIOScheduler:
         (alpha_specializations, 300, "alpha_specializations"),
     ):
         scheduler.add_job(job, "interval", seconds=seconds, id=name, max_instances=1, coalesce=True)
+    if settings.nba_enabled:
+        from app.db.base import utcnow
+        from app.nba.service import refresh
+
+        scheduler.add_job(
+            refresh,
+            "interval",
+            seconds=30,
+            id="nba_research",
+            max_instances=1,
+            coalesce=True,
+            next_run_time=utcnow(),
+        )
     return scheduler

@@ -84,6 +84,8 @@ class Settings(BaseSettings):
     mark_refresh_seconds: int = Field(default=10, ge=5, le=120)
     score_max_age_seconds: int = Field(default=3600, ge=60)
     history_positions_limit: int = Field(default=500, ge=50, le=5000)
+    nba_enabled: bool = False
+    nba_archive_dir: str = "research/data/nba"
     alpha_enabled: bool = True
     alpha_categories: str = ""  # comma-separated; empty means all categories
     alpha_market_limit: int = Field(default=20, ge=1, le=200)

@@ -19,7 +19,8 @@ COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 
 # Run as a non-root user.
-RUN useradd --create-home --uid 10001 polyflow \
+RUN mkdir -p /app/research/data/nba \
+    && useradd --create-home --uid 10001 polyflow \
     && chown -R polyflow:polyflow /app
 USER polyflow
 

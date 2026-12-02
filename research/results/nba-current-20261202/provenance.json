@@ -1,0 +1,8 @@
+{
+  "frozen_feature_matches_hash": true,
+  "frozen_trainer_matches_hash": true,
+  "training_history_sha256": "4675a2d3fe764b1e0e764384a40f79c2158ff2d9d9ba1cdabf08d397a205ab68",
+  "current_test_games_sha256": "b64d0806dea0c93c1f4f2b37589237aac4af68386662c744091d8d4f06abed97",
+  "runtime_feature_sha256": "420d97ff29994297b62170a10ee41f7657791e652a49acde92badff1ceee8938",
+  "note": "Runtime lint cleanup is covered by feature equivalence regression over all 2450 training games."
+}

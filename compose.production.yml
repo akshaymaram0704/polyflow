@@ -43,6 +43,8 @@ services:
       POLYFLOW_ALPHA_PAPER_EXECUTE: "true"
       POLYFLOW_ALPHA_AUTO_PAPER_EXECUTE: "false"
       POLYFLOW_HTTP_CONCURRENCY: "4"
+      POLYFLOW_NBA_ENABLED: ${POLYFLOW_NBA_ENABLED:-false}
+      POLYFLOW_NBA_ARCHIVE_DIR: /app/research/data/nba
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -57,8 +59,10 @@ services:
     restart: unless-stopped
     command: [worker]
     environment: *runtime
+    volumes: [nbadata:/app/research/data/nba]
     depends_on:
       api: {condition: service_healthy}
 volumes:
   pgdata:
   redisdata:
+  nbadata:

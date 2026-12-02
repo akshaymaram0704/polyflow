@@ -1,0 +1,186 @@
+{
+  "challenger": {
+    "accuracy": 0.6887417218543046,
+    "brier": 0.21372599800358438,
+    "games": 302,
+    "log_loss": 0.6177222707204588,
+    "reliability": [
+      {
+        "count": 3,
+        "lower": 0.0,
+        "mean_probability": 0.08673135954261864,
+        "outcome_rate": 0.3333333333333333
+      },
+      {
+        "count": 22,
+        "lower": 0.1,
+        "mean_probability": 0.15971852176302836,
+        "outcome_rate": 0.18181818181818182
+      },
+      {
+        "count": 34,
+        "lower": 0.2,
+        "mean_probability": 0.25657668957414326,
+        "outcome_rate": 0.3235294117647059
+      },
+      {
+        "count": 42,
+        "lower": 0.30000000000000004,
+        "mean_probability": 0.34739257128579404,
+        "outcome_rate": 0.35714285714285715
+      },
+      {
+        "count": 29,
+        "lower": 0.4,
+        "mean_probability": 0.4460372761804091,
+        "outcome_rate": 0.27586206896551724
+      },
+      {
+        "count": 44,
+        "lower": 0.5,
+        "mean_probability": 0.5615370539864678,
+        "outcome_rate": 0.6363636363636364
+      },
+      {
+        "count": 51,
+        "lower": 0.6000000000000001,
+        "mean_probability": 0.65520966404482,
+        "outcome_rate": 0.6470588235294118
+      },
+      {
+        "count": 37,
+        "lower": 0.7000000000000001,
+        "mean_probability": 0.7537331289443232,
+        "outcome_rate": 0.5945945945945946
+      },
+      {
+        "count": 29,
+        "lower": 0.8,
+        "mean_probability": 0.8446687158414233,
+        "outcome_rate": 0.8620689655172413
+      },
+      {
+        "count": 11,
+        "lower": 0.9,
+        "mean_probability": 0.9129109020707482,
+        "outcome_rate": 0.8181818181818182
+      }
+    ]
+  },
+  "date_block_interval": [
+    -0.004073576881710332,
+    0.0404490751592591
+  ],
+  "fixed_elo": {
+    "accuracy": 0.6357615894039735,
+    "brier": 0.22287029770582967,
+    "games": 302,
+    "log_loss": 0.6351873175175026,
+    "reliability": [
+      {
+        "count": 13,
+        "lower": 0.1,
+        "mean_probability": 0.1809542997064764,
+        "outcome_rate": 0.23076923076923078
+      },
+      {
+        "count": 24,
+        "lower": 0.2,
+        "mean_probability": 0.26551453157833005,
+        "outcome_rate": 0.25
+      },
+      {
+        "count": 45,
+        "lower": 0.30000000000000004,
+        "mean_probability": 0.348770861296715,
+        "outcome_rate": 0.35555555555555557
+      },
+      {
+        "count": 38,
+        "lower": 0.4,
+        "mean_probability": 0.4454255736672461,
+        "outcome_rate": 0.4473684210526316
+      },
+      {
+        "count": 35,
+        "lower": 0.5,
+        "mean_probability": 0.5558619829249701,
+        "outcome_rate": 0.5428571428571428
+      },
+      {
+        "count": 68,
+        "lower": 0.6000000000000001,
+        "mean_probability": 0.6514785761082915,
+        "outcome_rate": 0.5588235294117647
+      },
+      {
+        "count": 46,
+        "lower": 0.7000000000000001,
+        "mean_probability": 0.744287757376846,
+        "outcome_rate": 0.6086956521739131
+      },
+      {
+        "count": 32,
+        "lower": 0.8,
+        "mean_probability": 0.8462068906931314,
+        "outcome_rate": 0.875
+      },
+      {
+        "count": 1,
+        "lower": 0.9,
+        "mean_probability": 0.9289348136896098,
+        "outcome_rate": 1.0
+      }
+    ]
+  },
+  "home_rate": {
+    "accuracy": 0.5165562913907285,
+    "brier": 0.2508037942248125,
+    "games": 302,
+    "log_loss": 0.6947680230416304,
+    "reliability": [
+      {
+        "count": 302,
+        "lower": 0.5,
+        "mean_probability": 0.5493877551020409,
+        "outcome_rate": 0.5165562913907285
+      }
+    ]
+  },
+  "limitations": [
+    "Result availability assumes tipoff + 48h; retrospective schedule/results can contain revisions.",
+    "Injuries and lineups are not learned features.",
+    "Historical test has no contemporaneous executable market odds/fees.",
+    "Date blocks do not remove serial/team dependence."
+  ],
+  "log_loss_improvement_vs_elo": 0.01746504679704386,
+  "model_id": "ec8e94f84cad48babb23466086089b4e522158c01bd867faa6e094cebf373bc4",
+  "production_promotion": false,
+  "profitability": null,
+  "rejected": {
+    "neutral_site": 1,
+    "not_completed": 193,
+    "not_regular_season": 67
+  },
+  "season": "2026-27",
+  "sources": [
+    {
+      "received_at": "2026-12-02T19:57:59.980448+00:00",
+      "sha256": "de3135b5a2da3471312dafd26208b99ad914ed8576bd342060196b9507c4e4c7",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202610&limit=1000"
+    },
+    {
+      "received_at": "2026-12-02T19:58:00.189499+00:00",
+      "sha256": "3015838908e63b0dab9c7777010be349ef78563d3d9781533162d3adb053186c",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202611&limit=1000"
+    },
+    {
+      "received_at": "2026-12-02T19:58:00.313721+00:00",
+      "sha256": "836423980592ca2b2e9e1c1edb11365d201b060d4f3fdf590cd3a50fbd83f42c",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202612&limit=1000"
+    }
+  ],
+  "status": "CURRENT SEASON RESEARCH ONLY",
+  "test_end": "2026-12-01T03:00:00+00:00",
+  "test_start": "2026-10-20T19:00:00+00:00"
+}

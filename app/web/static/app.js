@@ -692,6 +692,7 @@ async function route(background = false) {
   const routes = {
     "": marketsPage,
     markets: marketsPage,
+    nba: nbaPage,
     overview: alphaDashboard,
     opportunities: opportunitiesPage,
     traders: alphaTraders,
@@ -735,7 +736,7 @@ async function refreshStatus() {
     const t = latestStatus.feeds.alpha_market;
     const q = latestStatus.feeds.alpha_rest;
     $("#system-strip").innerHTML =
-      `${badge(latestStatus.global_paused ? "PAPER TRADING PAUSED" : "PAPER MODE")}<span>Market stream: ${esc(t.status)}</span><span>Quote verification: ${esc(q.status)}</span><span>Quotes refresh every 5s</span><a href="#/settings">Connection details</a>`;
+      `${badge(latestStatus.global_paused ? "PAPER TRADING PAUSED" : "PAPER MODE")}<span>Market stream: ${esc(t.status)}</span><span>Quote verification: ${esc(q.status)}</span><span>${location.hash.startsWith("#/nba") ? "NBA comparisons refresh every 30s" : "Quotes refresh every 5s"}</span><a href="#/settings">Connection details</a>`;
   } catch (e) {
     $("#system-strip").innerHTML =
       `${badge("API ERROR")} ${esc(e.message)} <a href="#/settings">Troubleshoot</a>`;
@@ -757,10 +758,11 @@ addEventListener("hashchange", () => {
 });
 setInterval(() => {
   refreshStatus();
+  expireNbaQuotes();
   const key = location.hash.replace(/^#\/?/, "");
   if (
     !pageBusy &&
-    ["", "markets", "overview", "activity", "portfolio", "my-traders", "opportunities"].includes(key) &&
+    ["", "markets", "nba", "overview", "activity", "portfolio", "my-traders", "opportunities"].includes(key) &&
     !document.activeElement?.matches('input,select,textarea') &&
     !document.querySelector("details[open]")
   )

@@ -130,3 +130,14 @@ storage/retention and one recorder owner. Do not run two schedulers on the same 
 Research artifacts stay disabled when registered. No automatic daily retraining or
 live-model promotion occurs. Run `POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES=false` only for
 an explicitly isolated legacy-copy experiment with its own database.
+
+### NBA current-season research
+
+Open `/dashboard#/nba` for current-season model probabilities, exact NBA moneyline
+matches, after-fee executable comparisons, injury context and the forward-test
+journal. Enable the collector with `POLYFLOW_NBA_ENABLED=true` in the worker
+(or the API when `POLYFLOW_RUN_WORKER_IN_API=true`). See
+[measured results and current limitations](docs/NBA_CURRENT_RESULTS_2026-12-02.md).
+The challenger is unvalidated against market returns; confirmed lineups and
+learned player-impact adjustments remain missing. No recommendations or automatic
+trades are enabled by the collection flag.

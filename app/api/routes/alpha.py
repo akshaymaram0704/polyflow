@@ -384,6 +384,32 @@ async def paper_markets(session=Depends(get_session)):
                 "prediction": research_prediction(pilot, stream, now),
             }
         )
+    # NBA collection is independent of the small general-purpose streaming universe.
+    # Include only its exact matched outcomes with a recent official book receipt.
+    nba = await session.get(DataState, "nba:board")
+    seen = {item["asset"] for item in items}
+    for game in nba.value.get("games", []) if nba else []:
+        if game.get("error") or utc(game["game"]["at"]) <= now:
+            continue
+        for outcome in game.get("outcomes", []):
+            if (
+                outcome["asset"] in seen
+                or not 0 <= (now - utc(outcome["quoted_at"])).total_seconds() <= 45
+            ):
+                continue
+            items.append(
+                {
+                    "asset": outcome["asset"],
+                    "market": game["condition"],
+                    "title": game["game"]["away_name"] + " at " + game["game"]["home_name"],
+                    "outcome": outcome["outcome"],
+                    "bid": outcome["bid"],
+                    "ask": outcome["ask"],
+                    "observed_at": utc(outcome["quoted_at"]),
+                    "prediction": None,
+                }
+            )
+            seen.add(outcome["asset"])
     return {
         "items": items,
         "mode": "PAPER EXPERIMENT",
@@ -445,3 +471,10 @@ async def paper_submit(body: PaperSubmit, session=Depends(get_session)):
                 "retrying the same preview is idempotent"
             ),
         ) from exc
+
+
+@router.get("/nba")
+async def nba_view(session=Depends(get_session)):
+    from app.nba.service import view
+
+    return await view(session)
