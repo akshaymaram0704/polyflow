@@ -68,15 +68,25 @@ depth participation and slippage assumptions. The challenger has a separate mode
 journal so it cannot overwrite earlier baseline forecasts. Both had zero frozen or
 settled forward games because the first tipoff was still several hours away.
 
-The verified [3:15 p.m. Eastern official report](https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-02_03_15PM.pdf)
-was imported. Direct HTTP access to the NBA index returned **403** in this environment.
-The worker retries public-index discovery every five minutes and exposes failure;
-it does not bypass access controls. A missing, incomplete, stale or ambiguously mapped
-report makes the challenger unavailable. Role facts refresh every six hours from
-NBA archive data, validating upstream update times, and expire after 36 hours.
+The [4:00 p.m. Eastern official report](https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-02_04_00PM.pdf)
+was successfully retrieved and parsed at 21:01 UTC. Direct HTTP access to the NBA
+index still returns **403**, but the official public PDF host is accessible. After
+index discovery fails, the worker now checks at most three current/past quarter-hour
+slots using the filename convention observed in the NBA index. An address is not
+evidence: only a successful official-host response with a matching embedded report
+timestamp, accepted layout and age below one hour can replace the snapshot. Missing
+files, redirects to another host or mismatched headers do not refresh old data.
+This operational fallback was added after the model experiment; no model, training
+feature or selection threshold changed. PDF SHA-256:
+`9b7837fcf6257ad9c51528228f4ee355544302c5187c5324081a951bdaa29f7c`.
+
+The worker refreshes official reports every five minutes. Missing, incomplete, stale
+or ambiguously mapped reports make the challenger unavailable. Role facts refresh
+every six hours, validating upstream update times, and expire after 36 hours.
 RotoWire refreshes every minute; live market comparisons continue every 30 seconds.
-The app cannot promise continuously usable injury forecasts until official access is
-reliable. Hosted collection also remains necessary when this laptop is off.
+The public report-file fallback is verified locally, but is not a contracted feed
+and depends on the publisher retaining its filename convention and accessible host.
+Hosted collection remains necessary when this laptop is off.
 
 Next evidence to collect: timestamped confirmed lineups and status changes, paired
 pregame forecasts, executable prices/fees and official settlements. The next player-
@@ -104,7 +114,7 @@ The live worker is enabled with `POLYFLOW_NBA_ENABLED=true`; retain its NBA arch
 volume across restarts. Official PDF import remains available via
 `python -m research.nba_injury_report --url <discovered-official-PDF> --out research/data/nba/official-injuries.json`.
 
-Validation: 246 Python tests passed; the separate PostgreSQL test was skipped in the
+Validation: 251 Python tests passed; the separate PostgreSQL test was skipped in the
 local SQLite run. Nine frontend tests, Ruff lint/format, JS syntax and Docker build /
 artifact import passed. Desktop and narrow Chrome UI were inspected; the challenger
 comparison was adjusted to stack on mobile. Exact-revision remote CI is recorded in

@@ -4,7 +4,8 @@ import asyncio
 import hashlib
 import json
 import re
-from datetime import UTC, datetime
+import shutil
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -124,57 +125,86 @@ PDF = re.compile(
 log = get_logger(__name__)
 
 
+def published(url):
+    match = re.search(r"Injury-Report_(\d{4}-\d{2}-\d{2})_(\d{2})_(\d{2})([AP]M)", url)
+    if not match:
+        return datetime.min.replace(tzinfo=UTC)
+    return (
+        datetime.strptime(" ".join(match.groups()), "%Y-%m-%d %I %M %p")
+        .replace(tzinfo=ZoneInfo("America/New_York"))
+        .astimezone(UTC)
+    )
+
+
+def public_slots(now):
+    """At most three slots from the filename convention observed in the NBA public index.
+
+    A candidate URL is not evidence. Only a retrieved, parsed, timestamp-matching
+    official PDF can update the data. Never probe future publication slots.
+    """
+    local = now.astimezone(ZoneInfo("America/New_York"))
+    slot = local.replace(minute=(local.minute // 15) * 15, second=0, microsecond=0)
+    prefix = "https://ak-static.cms.nba.com/referee/injury/Injury-Report_"
+    return [
+        prefix + (slot - timedelta(minutes=15 * n)).strftime("%Y-%m-%d_%I_%M%p") + ".pdf"
+        for n in range(3)
+    ]
+
+
 def update(root):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    with httpx.Client(timeout=20, follow_redirects=True) as client:
-        response = client.get(INDEX)
-        response.raise_for_status()
-        html = response.text
-        index_hash = hashlib.sha256(response.content).hexdigest()
-        (root / (index_hash + ".html")).write_bytes(response.content)
-        urls = {
-            a.get("href")
-            for a in BeautifulSoup(html, "html.parser").select("a[href]")
-            if PDF.fullmatch(a.get("href", ""))
-        }
-        if not urls:
-            raise ValueError("Official index contains no supported report links")
-
-        def published(url):
-            match = re.search(r"Injury-Report_(\d{4}-\d{2}-\d{2})_(\d{2})_(\d{2})([AP]M)", url)
-            if not match:
-                return datetime.min.replace(tzinfo=UTC)
-            return (
-                datetime.strptime(" ".join(match.groups()), "%Y-%m-%d %I %M %p")
-                .replace(tzinfo=ZoneInfo("America/New_York"))
-                .astimezone(UTC)
-            )
-
-        now = datetime.now(UTC)
-        eligible = [u for u in urls if 0 <= (now - published(u)).total_seconds() <= 3600]
-        if not eligible:
-            raise ValueError("Official index has no report published within the last hour")
-        url = max(eligible, key=published)
-        response = client.get(url)
-        response.raise_for_status()
-        result = parse(response.content)
-        if datetime.fromisoformat(result["published_at"]) != published(url):
-            raise ValueError("Official PDF header and linked timestamp disagree")
-        fingerprint = hashlib.sha256(response.content).hexdigest()
-        (root / (fingerprint + ".pdf")).write_bytes(response.content)
-        result.update(
-            url=url,
-            sha256=fingerprint,
-            received_at=datetime.now(UTC).isoformat(),
-            index_sha256=index_hash,
-            refresh_status="AUTOMATIC PUBLIC INDEX",
+    if shutil.disk_usage(root).free < 1024**3:
+        raise ValueError("NBA archive disk space below 1 GiB")
+    now = datetime.now(UTC)
+    index_hash, index_error, urls = None, None, set()
+    with httpx.Client(timeout=15, follow_redirects=True) as client:
+        try:
+            index = client.get(INDEX)
+            index.raise_for_status()
+            index_hash = hashlib.sha256(index.content).hexdigest()
+            (root / (index_hash + ".html")).write_bytes(index.content)
+            urls = {
+                a.get("href")
+                for a in BeautifulSoup(index.text, "html.parser").select("a[href]")
+                if PDF.fullmatch(a.get("href", ""))
+            }
+        except httpx.HTTPError as exc:
+            index_error = str(exc)[:250]
+        eligible = sorted(
+            [u for u in urls if 0 <= (now - published(u)).total_seconds() <= 3600],
+            key=published,
+            reverse=True,
         )
-        (root / ("official-" + fingerprint + ".json")).write_text(json.dumps(result))
-        temporary = root / "official-injuries.tmp"
-        temporary.write_text(json.dumps(result))
-        temporary.replace(root / "official-injuries.json")
-        return result
+        method = "AUTOMATIC PUBLIC INDEX" if eligible else "VERIFIED PUBLIC PDF SLOTS"
+        for url in (eligible or public_slots(now))[:3]:
+            response = client.get(url, follow_redirects=False)
+            if response.status_code == 404:
+                continue  # No report yet; do not refresh a previous observation.
+            response.raise_for_status()
+            if not PDF.fullmatch(str(response.url)):
+                raise ValueError("Report redirected away from the official public PDF host")
+            result = parse(response.content)
+            if datetime.fromisoformat(result["published_at"]) != published(url):
+                raise ValueError("Official PDF header and requested timestamp disagree")
+            if not 0 <= (datetime.now(UTC) - published(url)).total_seconds() <= 3600:
+                raise ValueError("Official PDF is stale or future-dated")
+            fingerprint = hashlib.sha256(response.content).hexdigest()
+            (root / (fingerprint + ".pdf")).write_bytes(response.content)
+            result.update(
+                url=url,
+                sha256=fingerprint,
+                received_at=datetime.now(UTC).isoformat(),
+                index_sha256=index_hash,
+                index_error=index_error,
+                refresh_status=method,
+            )
+            (root / ("official-" + fingerprint + ".json")).write_text(json.dumps(result))
+            temporary = root / "official-injuries.tmp"
+            temporary.write_text(json.dumps(result))
+            temporary.replace(root / "official-injuries.json")
+            return result
+    raise ValueError("No recent official PDF found in the bounded publication window")
 
 
 async def refresh():
@@ -182,7 +212,9 @@ async def refresh():
         return
     try:
         result = await asyncio.to_thread(update, settings.nba_archive_dir)
-        status = dict(status="CURRENT", published_at=result["published_at"])
+        status = dict(
+            status="CURRENT", published_at=result["published_at"], method=result["refresh_status"]
+        )
     except Exception as exc:
         status = dict(status="UNAVAILABLE", error=str(exc)[:250])
         log.warning("NBA official report refresh unavailable: %s", status["error"])

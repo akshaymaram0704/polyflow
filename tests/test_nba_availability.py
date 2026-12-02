@@ -235,3 +235,70 @@ def test_frozen_feature_code_still_matches_runtime_on_causal_example():
     artifact = json.loads(Path("app/nba/data/availability-evaluation.json").read_text())
     assert artifact["production_promotion"] is False and artifact["profitability"] is None
     assert "REUSED" in artifact["status"]
+
+
+def test_public_report_slots_never_request_future_slots_and_cross_midnight():
+    from app.nba.official import public_slots, published
+
+    at = datetime(2026, 12, 3, 5, 2, tzinfo=UTC)
+    slots = public_slots(at)
+    assert len(slots) == 3 and len(set(slots)) == 3
+    assert "2026-12-03_12_00AM" in slots[0] and "2026-12-02_11_45PM" in slots[1]
+    assert all(0 <= (at - published(url)).total_seconds() < 3600 for url in slots)
+
+
+@pytest.mark.parametrize("problem", ["none", "all_missing", "wrong_header", "redirect"])
+def test_official_fallback_verifies_pdf_before_replacing_snapshot(monkeypatch, tmp_path, problem):
+    import httpx
+
+    from app.nba import official
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW
+
+    monkeypatch.setattr(official, "datetime", Clock)
+    old = tmp_path / "official-injuries.json"
+    old.write_text('{"old":"preserve"}')
+    calls = []
+    slot = official.public_slots(NOW)[1]
+
+    def handler(request):
+        calls.append(str(request.url))
+        if str(request.url) == official.INDEX:
+            return httpx.Response(403)
+        if problem == "all_missing" or str(request.url) != slot:
+            return httpx.Response(404)
+        if problem == "redirect":
+            return httpx.Response(302, headers={"location": "https://example.com/untrusted.pdf"})
+        return httpx.Response(200, content=b"public PDF fixture")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        official.httpx,
+        "Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs),
+    )
+    monkeypatch.setattr(
+        official,
+        "parse",
+        lambda raw: dict(
+            published_at=(
+                official.published(slot) + timedelta(minutes=15 if problem == "wrong_header" else 0)
+            ).isoformat(),
+            teams={"home": {}, "away": {}},
+        ),
+    )
+    if problem == "none":
+        result = official.update(tmp_path)
+        assert result["refresh_status"] == "VERIFIED PUBLIC PDF SLOTS"
+        assert result["published_at"] == official.published(slot).isoformat()
+        assert json.loads(old.read_text())["sha256"] == result["sha256"]
+        assert len(calls) == 3  # Index plus latest and previous public report slot.
+    else:
+        with pytest.raises((ValueError, httpx.HTTPError)):
+            official.update(tmp_path)
+        assert old.read_text() == '{"old":"preserve"}'
+        assert len(calls) <= 5
+        assert not any(url.startswith("https://example.com") for url in calls)

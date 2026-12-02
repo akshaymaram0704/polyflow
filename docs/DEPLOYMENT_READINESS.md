@@ -47,7 +47,8 @@ With `POLYFLOW_NBA_ENABLED=true`, the worker polls RotoWire lineups each minute,
 compares exact NBA moneylines every 30 seconds, attempts official NBA PDF discovery
 every five minutes, and refreshes prior-player role facts every six hours. Docker
 includes the optional `nba` dependencies. Retain the NBA archive volume. Direct NBA
-index access returned HTTP 403 locally; failed fetches do not refresh an old report's
-timestamp. Incomplete/stale sources disable the separate availability challenger.
+index access returned HTTP 403 locally; a bounded fallback verifies current/past
+quarter-hour PDFs from the accessible official public host. Every PDF header must
+match its requested timestamp. Failed fetches do not refresh an old report's timestamp. Incomplete/stale sources disable the separate availability challenger.
 See `NBA_AVAILABILITY_RESULTS_2026-12-02.md` for the negative first experiment result,
 source limitations and exact reproduction procedure.
