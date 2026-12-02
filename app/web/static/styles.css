@@ -456,6 +456,7 @@ footer a {
   nav {
     order: 3;
     width: 100%;
+    flex: 0 0 100%;
     gap: 18px;
   }
   .header-status {

@@ -38,9 +38,11 @@ Browser walkthrough on real public data: searched Nuggets; created a $1,000 simu
 
 The walkthrough exposed missing global-control initialization: the UI said enabled while the executor rejected a new account. Setup now creates the control record only if absent, existing emergency stops are preserved, and status treats missing control as paused. A selected outcome disappearing from the feed no longer silently selects another market. Freshness, conditional payoff and break-even probability are explicit. Strategy auto-paper execution now has a separate default-off flag.
 
-Automated checks cover source continuity/recovery, missing and stale data, NBA future-result leakage, frozen dataset identity, paper accounting, pause semantics, production localhost authentication and recorder-worker failure. Browser search, setup, preview, buy, close, portfolio and audit were observed. Screenshot capture failed and the browser viewport override was not applied, so visual/mobile layout verification remains incomplete.
+Automated checks cover source continuity/recovery, missing and stale data, NBA future-result leakage, frozen dataset identity, paper accounting, pause semantics, production localhost authentication and recorder-worker failure. Browser search, setup, preview, buy, close, portfolio and audit were observed. The in-app browser could not capture screenshots; Chrome subsequently verified the desktop and phone-sized market layouts. The narrow navigation was corrected to occupy its own row.
 
-Production Compose is prepared for one operator with PostgreSQL, Redis, persistent volumes, supervised worker, loopback-only API and required secrets. Readiness returns HTTP 503 on required dependency failure. No new deployment was launched; container startup on a production host remains unverified.
+Production Compose passed an isolated local Docker smoke test with PostgreSQL 16, Redis 7, migrations, supervised worker and production access controls. Readiness returned 200 with both dependencies healthy; unauthenticated portfolio access returned 401; authenticated setup returned 200; and 10 fresh public outcomes were observed. The temporary stack and its test volumes were cleaned up. Failure-injection tests verify HTTP 503 on required dependency failure. No remote deployment was launched.
+
+Local validation: 205 Python tests passed; the dedicated PostgreSQL concurrency test was skipped in that SQLite test invocation. Nine frontend tests, Ruff lint/format, JavaScript syntax, shell syntax and migration drift checks passed. The separate Docker smoke above exercised PostgreSQL and Redis. GitHub CI results for the new commit must be checked separately; previous green runs do not validate this revision.
 
 ## Next evidence needed
 

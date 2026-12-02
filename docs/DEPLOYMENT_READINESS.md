@@ -22,7 +22,7 @@ For a remote operator, place the entire service behind an authenticated HTTPS re
 
 ## Deployment limitations
 
-The local preview and local collectors stop if this laptop powers off. A Compose file is not proof of a running remote deployment. No new remote deployment or live trading is authorized or launched by this change. GitHub CI validates Compose syntax and builds/smoke-tests the container; separate production Postgres/Redis startup still needs a host deployment smoke test.
+The local preview and local collectors stop if this laptop powers off. A Compose file is not proof of a running remote deployment. No new remote deployment or live trading is authorized or launched by this change. The CI configuration includes Compose validation and a container build/smoke test; check the actual revision’s check run before claiming CI passed. An isolated local production-mode Compose smoke passed PostgreSQL/Redis readiness, migrations, authenticated setup, denied anonymous portfolio access and fresh public market ingestion on 2026-12-02. Remote host deployment, backup restoration and public TLS remain unverified.
 
 Sites hosting is not a direct fit: the current application is Python/FastAPI with a persistent worker and PostgreSQL; Sites supports static output or a JavaScript Cloudflare Worker. Keep the existing container architecture unless deliberately migrating it.
 
