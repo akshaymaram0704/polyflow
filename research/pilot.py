@@ -28,14 +28,31 @@ def examples(database, category="Sports", horizon=5):
     c.row_factory = sqlite3.Row
     c.execute("BEGIN")
     samples = []
+    counts = dict.fromkeys(
+        (
+            "total_samples",
+            "other_category",
+            "unverified_source",
+            "source_age_rejected",
+            "overlapping_horizons",
+            "no_future_quote",
+            "late_future_quote",
+            "connection_changes",
+        ),
+        0,
+    )
     for row in c.execute("SELECT * FROM alpha_samples ORDER BY persisted_at, id"):
+        counts["total_samples"] += 1
         s = dict(row)
         if s["category"].lower() != category.lower():
+            counts["other_category"] += 1
             continue
         s["features"] = json.loads(s["features"])
         if s["features"].get("source") != "polymarket_market_websocket":
+            counts["unverified_source"] += 1
             continue
         if not 0 <= (utc(s["persisted_at"]) - utc(s["source_at"])).total_seconds() <= 2:
+            counts["source_age_rejected"] += 1
             continue
         samples.append(s)
     c.close()
@@ -43,20 +60,23 @@ def examples(database, category="Sports", horizon=5):
     for s in samples:
         assets[s["asset"]].append(s)
     times = {a: [utc(s["persisted_at"]) for s in rows] for a, rows in assets.items()}
-    last_market, rows, missing = {}, [], 0
+    last_market, rows = {}, []
     for s in samples:
         at = utc(s["persisted_at"])
         if at < last_market.get(s["market"], at):
+            counts["overlapping_horizons"] += 1
             continue
         target = at + timedelta(seconds=horizon)
         i = bisect_left(times[s["asset"]], target)
         future = assets[s["asset"]][i] if i < len(assets[s["asset"]]) else None
-        if (
-            future is None
-            or utc(future["persisted_at"]) > target + timedelta(seconds=1)
-            or future["connection"] != s["connection"]
-        ):
-            missing += 1
+        if future is None:
+            counts["no_future_quote"] += 1
+            continue
+        if utc(future["persisted_at"]) > target + timedelta(seconds=1):
+            counts["late_future_quote"] += 1
+            continue
+        if future["connection"] != s["connection"]:
+            counts["connection_changes"] += 1
             continue
         last_market[s["market"]] = utc(future["persisted_at"])
         rows.append(
@@ -72,7 +92,14 @@ def examples(database, category="Sports", horizon=5):
                 source="RECORDED_MICROSTRUCTURE",
             )
         )
-    return rows, {"samples_examined": len(samples), "uncovered_targets": missing}
+    return rows, {
+        **counts,
+        "samples_examined": len(samples),
+        "uncovered_targets": sum(
+            counts[k] for k in ("no_future_quote", "late_future_quote", "connection_changes")
+        ),
+        "examples": len(rows),
+    }
 
 
 def partition(rows, horizon=5):
@@ -139,6 +166,7 @@ def train(rows, category="Sports", horizon=5, alpha=10):
         variable = np.std(predicted) > 1e-12 and np.std(target) > 1e-12
         evidence[name] = dict(
             observations=len(group),
+            nonzero_moves=int(np.count_nonzero(np.abs(target) > 1e-12)),
             markets=len({r["market"] for r in group}),
             start=group[0]["at"],
             end=group[-1]["at"],

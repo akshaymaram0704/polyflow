@@ -26,7 +26,7 @@ def rmse(pred, target):
     return float(np.sqrt(np.mean((np.asarray(pred) - np.asarray(target)) ** 2)))
 
 
-def benchmark(rows, out, category="Sports", horizon=5):
+def benchmark(rows, out, category="Sports", horizon=5, coverage=None):
     out.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     fingerprint = hashlib.sha256(payload.encode()).hexdigest()
@@ -158,10 +158,12 @@ def benchmark(rows, out, category="Sports", horizon=5):
         dataset_sha256=fingerprint,
         protocol_sha256=protocol_sha,
         freeze_sha256=hashlib.sha256(frozen.read_bytes()).hexdigest(),
+        data_coverage=coverage or {},
     )
     artifact["comparison"] = diagnostics
     artifact["dataset_sha256"] = fingerprint
     artifact["protocol_sha256"] = protocol_sha
+    artifact["data_coverage"] = coverage or {}
     atomic(out / "evaluation.json", result)
     atomic(out / "model.json", artifact)
     return result
@@ -173,7 +175,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     rows, coverage = examples(a.database)
-    result = benchmark(rows, a.out)
+    result = benchmark(rows, a.out, coverage=coverage)
     atomic(
         a.out / "provenance.json",
         {

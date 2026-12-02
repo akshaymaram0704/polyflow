@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -30,14 +31,41 @@ def select_markets(rows, count, now):
 
 
 async def record(root, minutes, markets):
+    from app.cache.redis import close_cache
+    from app.clients.polymarket import close_client
+    from app.db.session import engine
+    from research.overnight import atomic, now
+
+    try:
+        await capture(root, minutes, markets)
+    except Exception as exc:
+        path = root / "recording-status.json"
+        previous = json.loads(path.read_text()) if path.exists() else {}
+        atomic(
+            path,
+            {
+                **previous,
+                "stage": "failed",
+                "failed_at": now(),
+                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+                "orders_enabled": False,
+            },
+        )
+        raise
+    finally:
+        await close_client()
+        await close_cache()
+        await engine.dispose()
+
+
+async def capture(root, minutes, markets):
     from sqlalchemy import func, select
 
     from app.alpha.feed import run_recorder
-    from app.cache.redis import close_cache
-    from app.clients.polymarket import close_client, get_client
+    from app.clients.polymarket import get_client
     from app.db.alpha import MarketSample, TapeEvent
     from app.db.models import Market
-    from app.db.session import SessionLocal, engine, init_db
+    from app.db.session import SessionLocal, init_db
     from research.overnight import atomic, digest, now
 
     await init_db()
@@ -59,6 +87,16 @@ async def record(root, minutes, markets):
         {
             "selected_at": now(),
             "selection": "official sports tag; near-term markets then liquidity",
+            "source_commit": subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], text=True
+            ).strip(),
+            "source_dirty": bool(
+                subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
+            ),
+            "recorder_sha256": {
+                path: digest(Path(__file__).resolve().parents[1] / path)
+                for path in ("research/record_sports.py", "app/alpha/feed.py")
+            },
             "markets": json.loads(json.dumps(selected, default=str)),
         },
     )
@@ -95,21 +133,16 @@ async def record(root, minutes, markets):
             await asyncio.sleep(min(30, max(0, minutes * 60 - (time.monotonic() - start))))
     finally:
         stop.set()
-        try:
-            await asyncio.wait_for(task, 20)
-            async with SessionLocal() as session:
-                status.update(
-                    events=await session.scalar(select(func.count()).select_from(TapeEvent)),
-                    samples=await session.scalar(select(func.count()).select_from(MarketSample)),
-                    markets=await session.scalar(
-                        select(func.count(func.distinct(MarketSample.market)))
-                    ),
-                    elapsed_seconds=time.monotonic() - start,
-                )
-        finally:
-            await close_client()
-            await close_cache()
-            await engine.dispose()
+        await asyncio.wait_for(task, 20)
+        async with SessionLocal() as session:
+            status.update(
+                events=await session.scalar(select(func.count()).select_from(TapeEvent)),
+                samples=await session.scalar(select(func.count()).select_from(MarketSample)),
+                markets=await session.scalar(
+                    select(func.count(func.distinct(MarketSample.market)))
+                ),
+                elapsed_seconds=time.monotonic() - start,
+            )
     atomic(
         root / "recording-status.json",
         {

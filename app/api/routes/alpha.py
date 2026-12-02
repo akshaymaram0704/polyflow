@@ -164,7 +164,7 @@ async def trader_intelligence(wallet: str, session=Depends(get_session)):
 
 @router.get("/research")
 async def research(session=Depends(get_session)):
-    from app.alpha.models import baseline_comparison
+    from app.alpha.research_view import model_report, sample_window
 
     coverage = (
         await session.execute(
@@ -194,6 +194,18 @@ async def research(session=Depends(get_session)):
     )
     latencies = sorted((utc(s.received_at) - utc(s.source_at)).total_seconds() for s in samples)
     lags = sorted((utc(s.persisted_at) - utc(s.received_at)).total_seconds() for s in samples)
+    window = sample_window(samples, utcnow())
+    window["recorder"] = feed_view(await session.get(DataState, "feed:alpha_market"), 30)
+    total, markets, first, last = (
+        await session.execute(
+            select(
+                func.count(),
+                func.count(func.distinct(MarketSample.market)),
+                func.min(MarketSample.received_at),
+                func.max(MarketSample.received_at),
+            ).select_from(MarketSample)
+        )
+    ).one()
     import math
 
     def quantile(xs, q):
@@ -201,31 +213,18 @@ async def research(session=Depends(get_session)):
 
     return {
         "profitability": "INSUFFICIENT EVIDENCE",
+        "recorded_data": {
+            "samples": total,
+            "markets": markets,
+            "first_received_at": utc(first) if first else None,
+            "last_received_at": utc(last) if last else None,
+        },
+        "sample_window": window,
         "markout_coverage": [
             {"horizon": h, "status": s, "count": n, "mean_signed_movement": v}
             for h, s, n, v in coverage
         ],
-        "models": [
-            {
-                "id": m.id,
-                "name": m.name,
-                "category": m.category,
-                "horizon": m.horizon,
-                "status": m.status,
-                "enabled": m.enabled,
-                "created_at": utc(m.created_at),
-                "evaluation": m.artifact.get("evaluation"),
-                "test_points": m.artifact.get("test_points", []),
-                "features": m.artifact.get("features", []),
-                "coefficients": m.artifact.get("coef", []),
-                "limitations": m.artifact.get("limitations", []),
-                "purpose": m.artifact.get("purpose"),
-                "baseline_comparison": baseline_comparison(m.artifact),
-                "hyperparameters": m.artifact.get("hyperparameters", {}),
-                "comparison": m.artifact.get("comparison"),
-            }
-            for m in models
-        ],
+        "models": [model_report(m) for m in models],
         "model_readiness": {
             name: next((m.status for m in models if m.name == name), "INSUFFICIENT DATA")
             for name in (

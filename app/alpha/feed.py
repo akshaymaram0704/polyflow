@@ -355,6 +355,25 @@ async def definitions():
     return result
 
 
+async def finish_writer(queue, task, timeout=10):
+    """Drain acknowledged writes, propagating failures even during shutdown."""
+    drain = asyncio.create_task(queue.join())
+    try:
+        done, _ = await asyncio.wait(
+            {drain, task}, timeout=timeout, return_when=asyncio.FIRST_COMPLETED
+        )
+        if task in done:
+            task.result()
+            raise RuntimeError("Tape writer stopped unexpectedly")
+        if drain not in done:
+            raise TimeoutError("Tape writer did not drain before shutdown")
+        await drain
+    finally:
+        drain.cancel()
+        task.cancel()
+        await asyncio.gather(drain, task, return_exceptions=True)
+
+
 async def run_recorder(stop):
     if settings.use_fixtures or not settings.alpha_enabled:
         return
@@ -384,6 +403,9 @@ async def run_recorder(stop):
     task = asyncio.create_task(writer())
     try:
         while not stop.is_set():
+            if task.done():
+                task.result()
+                raise RuntimeError("Tape writer stopped unexpectedly")
             metadata = await universe()
             if not metadata:
                 await asyncio.sleep(2)
@@ -470,11 +492,20 @@ async def run_recorder(stop):
                     error=f"{type(exc).__name__}: {str(exc)[:180]}",
                     connection=recorder.connection,
                 )
+                if task.done():
+                    task.result()  # persistence failures are fatal, not reconnectable
+                    raise RuntimeError("Tape writer stopped unexpectedly") from exc
                 await asyncio.sleep(2)
     finally:
-        if not task.done():
-            try:
-                await asyncio.wait_for(queue.join(), 10)
-            finally:
-                task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        try:
+            await finish_writer(queue, task)
+        except Exception as exc:
+            await feed_update(
+                "alpha_market",
+                status="API ERROR",
+                source=settings.ws_url,
+                error=f"{type(exc).__name__}: {str(exc)[:180]}",
+            )
+            raise
+        else:
+            await feed_update("alpha_market", status="STOPPED", source=settings.ws_url)

@@ -56,11 +56,13 @@ def portable_predict(artifact, values):
 
 def baseline_comparison(artifact):
     """Describe saved test evidence; never infer trading validity from price error."""
-    test = artifact.get("evaluation", {}).get("test", {})
+    evaluation = artifact.get("evaluation") if isinstance(artifact, dict) else None
+    test = evaluation.get("test") if isinstance(evaluation, dict) else None
+    test = test if isinstance(test, dict) else {}
     names = ("rmse", "zero_move_rmse", "mean_baseline_rmse")
     values = [test.get(name) for name in names]
-    if any(not isinstance(v, (float, int)) or not math.isfinite(v) or v < 0 for v in values):
-        return {"status": "NOT EVALUATED", "beats_both": None}
+    if any(type(v) not in (float, int) or not math.isfinite(v) or v < 0 for v in values):
+        return {"status": "NOT EVALUATED", "beats_both": None, "profitability_validated": False}
     model, zero, mean = values
     return {
         "status": "LOWER TEST ERROR" if model < min(zero, mean) else "BASELINES NOT BEATEN",

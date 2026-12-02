@@ -30,3 +30,30 @@ test('research view distinguishes unavailable, improved and weaker saved evidenc
  assert.match(context.pilotReport({...model,baseline_comparison:{beats_both:true}}),/had lower error than both price baselines/);
  assert.match(context.pilotReport({...model,baseline_comparison:{beats_both:false}}),/did not beat both price baselines/);
 });
+
+test('research rendering preserves missing metrics and skips malformed plot points',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:v=>String(v??''),num:v=>String(v??'—'),date:v=>String(v??''),
+   badge:v=>String(v),metrics:()=>'',table:(headers,rows)=>JSON.stringify(rows)};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const html=context.pilotReport({category:'Sports',horizon:5,evaluation:{test:{rmse:null}},
+   features:null,coefficients:null,limitations:null,test_points:[null,{actual:0,predicted:Infinity}]});
+ assert.match(html,/has no saved baseline comparison/);
+ assert.match(html,/\["test","—","Not recorded","—","—","—"/);
+ assert.doesNotMatch(html,/NaN|Infinity|<svg/);
+});
+
+test('research freshness distinguishes stopped historical tape from recent observations',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:v=>String(v??''),num:v=>String(v??'—'),date:v=>String(v??''),
+   badge:v=>String(v),metrics:rows=>JSON.stringify(rows),table:()=>''};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const html=context.researchDataSummary({recorded_data:{samples:100,markets:3},
+   sample_window:{status:'HISTORICAL DATA',recorder:{status:'STOPPED'}}});
+ assert.match(html,/No new book sample has arrived within the last 30 seconds/);
+ assert.match(html,/STOPPED/);
+ assert.match(context.researchDataSummary({}),/No book samples have been recorded/);
+ assert.match(context.researchDataSummary({sample_window:{status:'RECENT OBSERVATIONS'}}),/Recent stored samples are available/);
+});

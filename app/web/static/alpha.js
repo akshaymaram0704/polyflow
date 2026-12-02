@@ -75,6 +75,7 @@ async function researchPage() {
       "Research.",
       "Research estimates describe collected evidence. They do not establish future profits.",
     ) +
+    researchDataSummary(r) +
     pilotReport(r.models.find(m=>m.name==="markout_pilot")) +
     `<div class="notice">Profitability evidence: <strong>${esc(r.profitability)}</strong>. ${esc(r.warning)}</div>` +
     metrics([
@@ -83,7 +84,8 @@ async function researchPage() {
       ["Persistence p95", `${num(r.latency.persistence_p95, 3)} s`],
       ["Latency sample", num(r.latency.sample_count, 0)],
     ]) +
-    `<p class="muted">Measured from the latest 1,000 recorded book samples. Initial snapshots can carry old source timestamps, so source-to-receipt age includes book age and is not pure network latency. Negative differences reflect source/local clock skew, not negative network latency.</p>` +
+    `<p class="muted">Measured from ${esc(date(r.sample_window?.first_received_at))} to ${esc(date(r.sample_window?.last_received_at))}, using up to 1,000 stored book samples. These are historical measurements when the feed has stopped. Initial snapshots can carry old source timestamps, so source-to-receipt age includes book age and is not pure network latency. Negative differences reflect source/local clock skew.</p>` +
+    researchMarketCoverage(r.sample_window) +
     `<section class="panel"><h2>Model readiness</h2>${table(
       ["Model", "Status"],
       Object.entries(r.model_readiness).map(([n, s]) => [
@@ -91,7 +93,7 @@ async function researchPage() {
         badge(s),
       ]),
     )}<p>${esc(r.calibration_status)}</p></section>` +
-    `<section class="panel"><h2>Markout coverage</h2>${table(
+    `<section class="panel"><h2>Trade-anchored markout coverage</h2><p class="muted">These labels measure outcomes after tracked trades. The price pilot uses separate book-to-book examples, counted in its training report above.</p>${table(
       ["Horizon", "Label status", "Observations", "Mean signed movement"],
       r.markout_coverage.map((m) => [
         m.horizon === -1 ? "Resolution" : `${m.horizon}s`,
@@ -99,6 +101,7 @@ async function researchPage() {
         num(m.count, 0),
         price(m.mean_signed_movement),
       ]),
+      "No trade-anchored labels recorded. This does not mean the book recording or price pilot is empty.",
     )}</section>` +
     `<section class="panel"><h2>Maker-order observation</h2><p>Separate hypothetical orders. No account money is spent. Price touches alone do not establish fills.</p>${table(
       ["Observation status", "Count"],
@@ -216,10 +219,12 @@ async function alphaCopy(wallet) {
 function pilotReport(m) {
   if (!m) return '<div class="notice">No trained research pilot yet.</div>';
   const e=m.evaluation || {}, t=e.test || {};
-  const points=m.test_points || [];
+  const points=(Array.isArray(m.test_points) ? m.test_points : []).filter(p=>p && Number.isFinite(p.actual) && Number.isFinite(p.predicted));
+  const features=Array.isArray(m.features) ? m.features : [], coefficients=Array.isArray(m.coefficients) ? m.coefficients : [], limitations=Array.isArray(m.limitations) ? m.limitations : [];
   const comparison=m.baseline_comparison || {beats_both:null};
   const verdict=comparison.beats_both===true ? 'had lower error than both price baselines' : comparison.beats_both===false ? 'did not beat both price baselines' : 'has no saved baseline comparison';
-  const splitRows=['train','validation','test'].filter(n=>e[n]).map(n=>{const v=e[n];return [esc(n),num(v.rmse*100,4),num(v.zero_move_rmse*100,4),num(v.mean_baseline_rmse*100,4),`${esc(date(v.start))} → ${esc(date(v.end))}`];});
+  const cents=v=>num(Number.isFinite(v) ? v*100 : null,4);
+  const splitRows=['train','validation','test'].filter(n=>e[n] && typeof e[n]==='object').map(n=>{const v=e[n];return [esc(n),num(v.observations,0),Number.isInteger(v.nonzero_moves) ? num(v.nonzero_moves,0) : 'Not recorded',cents(v.rmse),cents(v.zero_move_rmse),cents(v.mean_baseline_rmse),`${esc(date(v.start))} → ${esc(date(v.end))}`];});
   const movement=Number.isInteger(m.comparison?.nonzero_test_moves) ? `<p class="muted">${num(m.comparison.nonzero_test_moves,0)} of ${num(t.observations,0)} test observations had a nonzero price move. Sparse movement limits what this test can establish.</p>` : '';
   let plot='';
   if(points.length>1){
@@ -227,7 +232,23 @@ function pilotReport(m) {
     const line=k=>points.map((p,i)=>`${40+i*720/(points.length-1)},${115-p[k]/bound*85}`).join(' ');
     plot=`<svg viewBox="0 0 800 245" role="img" aria-label="Held-out price movement: observed in green, model forecast in blue."><line x1="40" y1="115" x2="760" y2="115" stroke="#536076"/><polyline points="${line('actual')}" fill="none" stroke="#77d5ae" stroke-width="2"/><polyline points="${line('predicted')}" fill="none" stroke="#80a8ff" stroke-width="2"/><text x="40" y="225" fill="currentColor">Observed (green) · Forecast (blue) · ordered test observations</text></svg>`;
   }
-  return `<section class="panel"><h2>Trained ${esc(m.category)} model · ${esc(m.horizon)}-second price movement</h2>${badge('RESEARCH PILOT')}<p>Ridge regression (alpha ${esc(m.hyperparameters?.alpha ?? 10)}) trained on recorded order-book features. The later test period ${verdict}. Automatic model trading stays disabled.</p>${metrics([["Training observations",num(e.train?.observations,0)],["Validation observations",num(e.validation?.observations,0)],["Test observations",num(t.observations,0)],["Test markets",num(t.markets,0)]])}${table(['Split','Model RMSE (¢)','No-move RMSE (¢)','Mean-baseline RMSE (¢)','Observed period'],splitRows)}<p class="muted">Lower RMSE is better. Chronological splits purge labels crossing boundaries; markets can repeat across splits. This is price-forecast testing, with no demonstrated net trading return.</p>${movement}${plot}<details><summary>Features, model version and limitations</summary><p>Model ${esc(m.id)}</p>${table(['Feature','Standardized coefficient'],m.features.map((n,i)=>[esc(n.replaceAll('_',' ')),num(m.coefficients[i],6)]))}<ul>${m.limitations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><a href="#/paper">Try the paper execution workflow →</a></section>`;
+  return `<section class="panel"><h2>${esc(m.category)} research model · ${esc(m.horizon)}-second price movement</h2>${badge('RESEARCH PILOT')}<p>Ridge regression (alpha ${esc(m.hyperparameters?.alpha ?? 10)}) trained on recorded order-book features. The later test period ${verdict}. Automatic model trading stays disabled.</p>${metrics([["Training observations",num(e.train?.observations,0)],["Validation observations",num(e.validation?.observations,0)],["Test observations",num(t.observations,0)],["Test markets",num(t.markets,0)]])}${table(['Split','Observations','Nonzero moves','Model RMSE (¢)','No-move RMSE (¢)','Mean-baseline RMSE (¢)','Observed period'],splitRows,'Saved evaluation metrics are unavailable.')}<p class="muted">Lower RMSE is better. Chronological splits purge labels crossing boundaries; markets can repeat across splits. This is price-forecast testing, with no demonstrated net trading return.</p>${movement}${plot}${pilotDataCoverage(m.data_coverage)}<details><summary>Features, model version and limitations</summary><p>Model ${esc(m.id)}</p>${table(['Feature','Standardized coefficient'],features.map((n,i)=>[esc(String(n).replaceAll('_',' ')),num(coefficients[i],6)]))}<ul>${limitations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><a href="#/paper">Try the paper execution workflow →</a></section>`;
+}
+
+function researchDataSummary(r) {
+  const w=r.sample_window || {}, d=r.recorded_data || {};
+  const note=w.status==='RECENT OBSERVATIONS' ? 'Recent stored samples are available. Recorder state is reported separately.' : w.status==='HISTORICAL DATA' ? 'The stored tape is historical. No new book sample has arrived within the last 30 seconds.' : w.status==='CLOCK SKEW' ? 'The latest sample is ahead of the server clock. Freshness cannot be confirmed.' : 'No book samples have been recorded in this database.';
+  return `<section class="panel"><h2>Recorded data and freshness</h2>${badge(w.status || 'NO OBSERVATIONS')}<p>${note}</p>${metrics([['Stored book samples',num(d.samples,0)],['Observed markets',num(d.markets,0)],['Last book sample',date(d.last_received_at)],['Recorder state',w.recorder?.status || 'NOT STARTED']])}<p class="muted">Recording period: ${esc(date(d.first_received_at))} → ${esc(date(d.last_received_at))}. Model split dates below describe the separate training dataset.</p>${w.recorder?.error ? `<p class="muted">Last recorder error: ${esc(w.recorder.error)}</p>` : ''}</section>`;
+}
+
+function researchMarketCoverage(w) {
+  if(!w) return '';
+  return `<section class="panel"><details><summary>Market activity in the measurement window</summary><p class="muted">${esc(w.scope)} Different prices on opposite outcomes do not count as price changes. This window can be quiet even when a game moves outside it.</p>${table(['Market','Samples','Outcomes observed','Outcomes with price changes'],(w.markets || []).map(m=>[esc(m.title),num(m.samples,0),num(m.outcomes,0),num(m.outcomes_with_price_changes,0)]))}</details></section>`;
+}
+
+function pilotDataCoverage(c) {
+  if(!c || !Number.isInteger(c.total_samples)) return '';
+  return `<details><summary>How recorded samples became training examples</summary>${table(['Dataset stage','Count'],[['Stored samples',num(c.total_samples,0)],['Source and freshness checks passed',num(c.samples_examined,0)],['Overlapping horizons excluded',num(c.overlapping_horizons,0)],['Missing or late future quotes',num((c.no_future_quote || 0)+(c.late_future_quote || 0),0)],['Connection changes excluded',num(c.connection_changes,0)],['Eligible examples before split purge',num(c.examples,0)]])}<p class="muted">Future quotes must come from the same outcome and connection, 5–6 seconds after the feature sample. Rejected or uncovered observations are not filled with assumed prices.</p></details>`;
 }
 
 async function paperPage(){

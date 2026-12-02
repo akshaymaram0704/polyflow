@@ -92,6 +92,27 @@ POLYFLOW_DATABASE_URL=sqlite+aiosqlite:///./polyflow_live.db python -m research.
 python -m research.archive_alpha --database polyflow_live.db --output research/data/capture.jsonl.gz
 ```
 
+For a bounded sports price experiment, use a **new** state and output directory:
+
+```bash
+python -m research.record_sports --state research/data/sports-session --minutes 20 --markets 20
+python -m research.price_training --database research/data/sports-session/tape.db --out research/results/sports-session
+```
+
+The recorder uses an isolated database with orders disabled. Its receipt reports
+`completed` only after queued writes finish; persistence errors fail the run.
+The fixed selection and recorder source hashes are saved in `universe.json`.
+See [the price pilot protocol](docs/PRICE_PILOT_PROTOCOL.md) for the unchanged
+chronological split, label freshness rules, baselines and promotion restrictions.
+Use a new output directory for a new experiment; frozen results cannot be retuned.
+
+Research shows the stored tape's dates, recorder state and measurement window.
+`HISTORICAL DATA` means no book sample arrived in the last 30 seconds; it does not
+erase earlier model results. Market activity compares prices within each outcome.
+New model reports show sample exclusions and nonzero moves in every split.
+Trade-anchored markouts are separate from the pilot's book-to-book examples, so
+an empty markout table does not imply that the price dataset is empty.
+
 The copy replay invokes the production decision, risk, fill and accounting engine
 at 1/5/15/30/60-second delays. Missing contemporaneous selection, known quotes, fees,
 or completed outcomes prevents an aggregate-return claim. Current history is never
