@@ -107,7 +107,7 @@ Primary references: [NBA injury reports](https://www.nba.com/players/injury-repo
 
 ## Verification
 
-Local validation: 221 Python tests passed (one dedicated PostgreSQL concurrency
+Local validation: 224 Python tests passed (one dedicated PostgreSQL concurrency
 case skipped in the SQLite run), nine frontend contract tests passed, Ruff
 lint/format and JS syntax passed, and Alembic reported no migration drift.
 New regressions cover causal features, exact game/market matching, injury report

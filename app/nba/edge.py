@@ -15,6 +15,9 @@ def compare(probability, book, fee, now):
         raise ValueError("Invalid NBA probability")
     bid = max(float(x["price"]) for x in book["bids"])
     ask = min(float(x["price"]) for x in book["asks"])
+    if not all(math.isfinite(p) and 0 < p < 1 for p in (bid, ask)):
+        raise ValueError("Invalid NBA book touch")
+    fee.per_share(ask)  # Validate before including the fee parameters in JSON evidence.
     fill = simulate_fill(
         book,
         side="BUY",

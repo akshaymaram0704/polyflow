@@ -315,3 +315,17 @@ def test_injury_report_is_bound_to_game_date_and_opponent():
     correct = {"teams": {"2026-12-02:MEM@DET:29": {"status": "NOT SUBMITTED", "players": []}}}
     x = availability(game(), {"injuries": []}, {}, {}, {}, correct)
     assert x["teams"][0]["official"]["status"] == "NOT SUBMITTED"
+
+
+@pytest.mark.parametrize("field", ["bid", "ask", "fee"])
+def test_nonfinite_price_or_fee_cannot_enter_dashboard_json(field):
+    b = book()
+    fee = FeeSchedule(0.05)
+    if field == "bid":
+        b["bids"][0]["price"] = "nan"
+    if field == "ask":
+        b["asks"][0]["price"] = "inf"
+    if field == "fee":
+        fee = FeeSchedule(float("nan"))
+    with pytest.raises(ValueError):
+        compare(0.6, b, fee, NOW)
