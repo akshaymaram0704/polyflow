@@ -26,13 +26,14 @@ else
 fi
 export POLYFLOW_RUN_WORKER_IN_API="${POLYFLOW_RUN_WORKER_IN_API:-true}"
 export POLYFLOW_MARKET_LIMIT="${POLYFLOW_MARKET_LIMIT:-500}"
-# Candidate discovery spans all categories; execution refreshes exact market metadata.
-export POLYFLOW_CATEGORY="${POLYFLOW_CATEGORY:-}"
+# The user-facing workflow discovers sports; execution refreshes exact metadata.
+export POLYFLOW_CATEGORY="${POLYFLOW_CATEGORY:-sports}"
 export POLYFLOW_COPY_ENABLED="${POLYFLOW_COPY_ENABLED:-true}"
 export POLYFLOW_ALPHA_CATEGORIES="${POLYFLOW_ALPHA_CATEGORIES-Sports}"
 export POLYFLOW_ALPHA_ENABLED="${POLYFLOW_ALPHA_ENABLED:-true}"
 export POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES="${POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES:-true}"
 export POLYFLOW_ALPHA_PAPER_EXECUTE="${POLYFLOW_ALPHA_PAPER_EXECUTE:-true}"
+export POLYFLOW_ALPHA_AUTO_PAPER_EXECUTE="${POLYFLOW_ALPHA_AUTO_PAPER_EXECUTE:-false}"
 # Keep the first live pull gentle on Polymarket's rate limits.
 export POLYFLOW_TOP_TRADERS="${POLYFLOW_TOP_TRADERS:-300}"
 export POLYFLOW_HTTP_CONCURRENCY="${POLYFLOW_HTTP_CONCURRENCY:-4}"

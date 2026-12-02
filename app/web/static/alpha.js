@@ -75,7 +75,9 @@ async function researchPage() {
       "Research.",
       "Research estimates describe collected evidence. They do not establish future profits.",
     ) +
+    `<div class="toolbar"><a class="button" href="#/traders">Trader research</a><a class="button" href="#/opportunities">Model decision history</a><a class="button" href="#/overview">System overview</a></div>` +
     researchDataSummary(r) +
+    nbaOutcomeReport(r.models.find(m=>m.name==="nba_outcome_baseline")) +
     pilotReport(r.models.find(m=>m.name==="markout_pilot")) +
     `<div class="notice">Profitability evidence: <strong>${esc(r.profitability)}</strong>. ${esc(r.warning)}</div>` +
     metrics([
@@ -114,7 +116,7 @@ async function researchPage() {
       ["Model", "Category / horizon", "State", "Created"],
       r.models.map((m) => [
         esc(m.name),
-        `${esc(m.category)} / ${m.horizon}s`,
+        `${esc(m.category)} / ${m.horizon===-1 ? "game outcome" : m.horizon+"s"}`,
         badge(m.status),
         esc(date(m.created_at)),
       ]),
@@ -216,6 +218,21 @@ async function alphaCopy(wallet) {
   );
 }
 
+let marketFilters={search:'',min_price:.12,max_price:.65,offset:0};
+async function marketsPage(){
+  const params=new URLSearchParams(marketFilters);
+  const r=await request('/alpha/markets?'+params);
+  return title('Live sports prices','Find a market.','Search, review the price, then try a paper trade. Model picks are not available yet.')+
+    `<section class="panel"><form id="market-filters" class="form-grid"><label>Team, match or outcome<input name="search" type="search" placeholder="Search sports markets" value="${esc(marketFilters.search)}" maxlength="100"></label><label>Minimum price (¢)<input name="min_price" type="number" min="1" max="95" value="${Math.round(marketFilters.min_price*100)}" required></label><label>Maximum price (¢)<input name="max_price" type="number" min="1" max="95" value="${Math.round(marketFilters.max_price*100)}" required></label><button class="primary">Apply filters</button></form><p class="muted">Default range: 12–65¢, excluding near-certain favorites. Lower prices offer a larger payout if correct, but do not prove a better bet. Prices are market quotes, not the model’s win probabilities.</p></section>`+
+    `<div class="toolbar"><span>${num(r.total,0)} matching outcomes · ${num(r.fresh_outcomes,0)} fresh outcomes in the observed universe</span><span class="muted">Updated ${esc(date(r.as_of))} · refreshes every ${r.refresh_seconds}s</span><button id="market-refresh">Refresh now</button></div>`+
+    (!r.observed_outcomes ? '<div class="notice"><h2>Waiting for current sports quotes</h2><p>The market feed is starting or has stopped. This page will refresh automatically. <a href="#/settings">Check connection status</a>.</p></div>' : !r.items.length ? '<div class="notice">No outcomes match these filters. Try another team or a wider price range. <button id="market-reset">Reset filters</button></div>' : `<div class="market-grid">${r.items.map(marketCard).join('')}</div>`)+
+    `<div class="pagination"><button data-market-page="-1" ${marketFilters.offset===0?'disabled':''}>Previous</button><span>${r.total ? marketFilters.offset+1:0}–${Math.min(marketFilters.offset+40,r.total)} of ${r.total}</span><button data-market-page="1" ${marketFilters.offset+40>=r.total?'disabled':''}>Next</button></div><p class="muted">${esc(r.scope)}. Sorted by quote freshness and spread, not predicted profit. Real-money wallet execution is not connected.</p>`;
+}
+
+function marketCard(m){
+  return `<article class="panel market-card"><div class="market-card-top">${badge(m.quote_status)}<span class="muted">${m.quote_age_seconds==null?'Age unavailable':num(Math.max(0,m.quote_age_seconds),0)+'s old'}</span></div><h2>${esc(m.title)}</h2><p class="market-outcome">${esc(m.outcome)}</p><div class="market-price">${price(m.ask)} <small>buy price</small></div><dl class="quote-facts"><div><dt>Sell price</dt><dd>${price(m.bid)}</dd></div><div><dt>Spread</dt><dd>${price(m.spread)}</dd></div><div><dt>Break-even win rate</dt><dd>${m.breakeven_probability==null?'Check preview':pct(m.breakeven_probability)}</dd></div><div><dt>Profit per $1 if it pays $1/share</dt><dd>${m.profit_if_wins_per_dollar==null?'Check preview':money(m.profit_if_wins_per_dollar)}</dd></div></dl><p class="muted">${m.fee_per_share==null?'Preview will confirm current fees.':'Includes observed entry fee; before any exit costs.'} You can lose your full stake.</p><div class="actions">${m.fresh?`<a class="button primary" href="#/paper/${esc(m.asset)}">Review paper trade</a>`:'<button disabled>Waiting for fresh quote</button>'}${m.polymarket_url?`<a href="${esc(m.polymarket_url)}" target="_blank" rel="noopener noreferrer">View on Polymarket</a>`:''}</div></article>`;
+}
+
 function pilotReport(m) {
   if (!m) return '<div class="notice">No trained research pilot yet.</div>';
   const e=m.evaluation || {}, t=e.test || {};
@@ -253,12 +270,14 @@ function pilotDataCoverage(c) {
 
 async function paperPage(){
   const [r,p,s]=await Promise.all([request('/alpha/paper/markets'),request('/portfolio'),request('/status')]);
-  if(p.setup_required) return setupNotice();
+  if(p.setup_required) return title('Paper trading','Start your practice portfolio.','No deposit or wallet is needed. This simulated balance is stored on this server.')+`<section class="panel"><form id="setup"><label>Starting paper balance ($)<input name="capital" type="number" min="10" max="1000000" value="1000" required></label><p><button class="primary">Create paper portfolio</button></p><p id="form-error" class="inline-error"></p></form><a href="#/">Back to markets</a></section>`;
   const selected=location.hash.split('/')[2];
-  return title('User-directed experiment','Sports paper lab.','Choose an outcome, preview the current book, then explicitly submit a small paper trade. This is an execution experiment, not a validated model recommendation.')+
-    `<div class="notice">${esc(r.note)} ${s.global_paused || p.policy.paused ? '<strong>Execution is paused.</strong> <a href="#/settings">Resume paper execution in Settings</a> before submitting.' : 'Paper execution is enabled.'}</div>`+
+  if(selected && !r.items.some(x=>x.asset===selected)) return title('Quote unavailable','This outcome is no longer in the current feed.','Return to markets for a fresh quote. Your selected outcome has not been replaced with a different trade.')+'<a class="button" href="#/">Back to markets</a>';
+  return title('Paper trade','Review your trade.','Choose an outcome and amount. Preview checks the current price and fees; you confirm before anything enters your paper portfolio.')+
+    '<div class="toolbar"><a class="button" href="#/">Back to markets</a><a class="button" href="#/portfolio">My portfolio</a></div>'+
+    `<div class="notice">${esc(r.note)} ${!s.manual_paper_enabled ? '<strong>Paper execution is disabled on this server.</strong>' : s.global_paused || p.policy.paused ? '<strong>Execution is paused.</strong> <a href="#/settings">Resume paper execution in Settings</a> before submitting.' : 'Paper execution is enabled.'}</div>`+
     `<section class="panel"><h2>Preview an experiment</h2>${r.items.length ? `<form id="paper-preview"><div class="form-grid"><label>Sports market and outcome<select name="asset" required>${r.items.map(x=>`<option value="${esc(x.asset)}" ${x.asset===selected?'selected':''}>${esc(x.title || x.market)} — ${esc(x.outcome)}</option>`).join('')}</select></label><label>Maximum spend including fees ($)<input name="budget" type="number" min="1" max="${p.policy.max_trade_usd}" step="1" value="${Math.min(10,p.policy.max_trade_usd)}" required></label></div><p><button class="primary">Preview fresh paper quote</button></p></form>` : '<p>No recently observed sports markets. Check feed health in Settings and retry.</p>'}<div id="paper-result" aria-live="polite"></div></section>`+
-    `<section class="panel"><h2>Observed sports outcomes</h2>${table(['Market / outcome','Observed bid / ask','Research 5s move','Observation time'],r.items.map(x=>[`${esc(x.title)}<br>${esc(x.outcome)}`,`${price(x.bid)} / ${price(x.ask)}`,x.prediction.mean==null?esc(x.prediction.status):`${price(x.prediction.mean)} gross midpoint movement<br><small>Experimental; not net return</small>`,esc(date(x.observed_at))]))}<p class="muted">These are observed quotes. Preview and submission each request fresh official data. If a market is outside the pilot’s training range, the forecast is unavailable.</p></section>`;
+    `<details><summary>Other observed sports outcomes</summary>${table(['Market / outcome','Observed bid / ask','Observation time'],r.items.map(x=>[`${esc(x.title)}<br>${esc(x.outcome)}`,`${price(x.bid)} / ${price(x.ask)}`,esc(date(x.observed_at))]))}<p class="muted">Preview and confirmation each check the official quote. The research model is not a prediction of who wins the game.</p></details>`;
 }
 
 async function paperClosePage(){
@@ -272,7 +291,10 @@ async function paperClosePage(){
 
 function showPaperPreview(q){
   const f=q.fill;
+  const spend=f.notional+f.fees;
+  const payoff=q.side==='BUY'?`<div class="notice"><p>If this outcome settles at $1/share: <strong>${money(f.shares-spend)} profit</strong>. If it settles at $0: <strong>${money(spend)} loss</strong>.</p><p>Break-even probability including entry fees: ${pct(spend/f.shares)}. This is the probability you would need, not a model prediction. Selling early has a different payout and may incur exit fees.</p></div>`:'';
   document.querySelector('#paper-result').innerHTML=`<div class="notice"><strong>${esc(q.side)} ${esc(q.outcome)} — ${esc(q.title)}</strong><p>${esc(q.note)}</p></div>${metrics([["Shares",num(f.shares,4)],["Estimated fill",price(f.price)],["Fees",money(f.fees)],[q.side==='BUY'?"Total spend":"Net proceeds",money(q.side==='BUY'?f.notional+f.fees:f.notional-f.fees)]])}<p>Hard ${q.side==='BUY'?'maximum':'minimum'} price: ${price(q.limit_price)} · expires ${esc(date(q.expires_at))}</p><p>Quote checked ${esc(date(q.quote_verified_at))}. Uses 10% of visible depth by default plus the account’s slippage buffer. Submission checks all current account limits.</p><button id="paper-submit" class="primary">${q.side==='BUY'?'Submit paper experiment':'Submit paper close'}</button> <a href="#/portfolio">Portfolio</a>`;
+  document.querySelector('#paper-submit').insertAdjacentHTML('beforebegin',payoff);
   document.querySelector('#paper-submit').onclick=async function(){
     this.disabled=true;pageBusy=true;
     try{
@@ -287,6 +309,11 @@ function showPaperPreview(q){
 const originalBindAlpha=bindAlpha;
 bindAlpha=function(){
   originalBindAlpha();
+  const filters=document.querySelector('#market-filters');
+  if(filters) filters.onsubmit=async e=>{e.preventDefault();const f=new FormData(filters);const min=Number(f.get('min_price'))/100,max=Number(f.get('max_price'))/100;if(min>max){toast('Minimum price must be below maximum price');return;}marketFilters={search:f.get('search'),min_price:min,max_price:max,offset:0};await route();};
+  document.querySelector('#market-refresh')?.addEventListener('click',()=>route());
+  document.querySelector('#market-reset')?.addEventListener('click',()=>{marketFilters={search:'',min_price:.12,max_price:.65,offset:0};route();});
+  document.querySelectorAll('[data-market-page]').forEach(b=>b.onclick=()=>{marketFilters.offset=Math.max(0,marketFilters.offset+40*Number(b.dataset.marketPage));route();});
   const form=document.querySelector('#paper-preview');
   if(form) form.onsubmit=async e=>{
     e.preventDefault();pageBusy=true;
@@ -300,3 +327,10 @@ bindAlpha=function(){
     finally{button.disabled=false;pageBusy=false;}
   };
 };
+
+
+function nbaOutcomeReport(m){
+  if(!m?.outcome_report?.splits) return '<section class="panel"><h2>NBA game-outcome model</h2><p>No saved NBA evaluation yet. Price-movement forecasts below are a separate research target.</p></section>';
+  const r=m.outcome_report;
+  return `<section class="panel"><h2>NBA game-outcome baseline</h2>${badge('RESEARCH ONLY')}<p>Predicts the home team winning from prior game results and home advantage. ${num(r.games,0)} historical games across ${num(r.teams,0)} NBA teams. No live picks or wallet orders use this baseline.</p>${table(['Period','Games','Model log loss','Home-rate baseline','Model Brier score'],['train','validation','test'].filter(n=>r.splits[n]?.model).map(n=>{const s=r.splits[n];return [esc(n),num(s.model.games,0),num(s.model.log_loss,4),num(s.home_rate?.log_loss,4),num(s.model.brier,4)];}))}<p class="muted">Lower log loss and Brier score are better. The baseline is a fixed home-win rate from training. Neither score establishes profitability or superiority to market prices.</p><p>Historical test: ${esc(date(r.splits.test?.start))} to ${esc(date(r.splits.test?.end))}. Elo K ${num(r.chosen?.k,0)}, home advantage ${num(r.chosen?.home_advantage,0)}.</p><p class="notice">Historical holdout reused after excluding All-Star games. A new prospective test against executable Polymarket odds, fees and slippage is still required.</p><details><summary>Data and model limitations</summary><ul>${(m.limitations||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></section>`;
+}

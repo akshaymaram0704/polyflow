@@ -362,6 +362,7 @@ class LivePolymarketClient(BasePolymarketClient):
                         continue
                     row = normalize_market({**raw, "tags": event["tags"]})
                     row["category"] = "Sports"  # explicit official event membership
+                    row["_event_slug"] = event.get("slug")
                     by_condition[row["condition_id"]] = row
         return sorted(by_condition.values(), key=lambda m: m["liquidity"], reverse=True)[:limit]
 

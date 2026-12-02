@@ -36,6 +36,7 @@ async def access(request: Request):
     same_origin = not origin or origin == str(request.base_url).rstrip("/")
     if (
         settings.local_paper_access
+        and settings.env != "production"
         and local
         and host
         and same_origin
@@ -95,7 +96,8 @@ async def status(session=Depends(get_session)):
         "copy_enabled": settings.copy_enabled,
         "worker_in_api": settings.run_worker_in_api,
         "fixtures": settings.use_fixtures,
-        "global_paused": bool(control and control.value.get("paused")),
+        "global_paused": not control or bool(control.value.get("paused", True)),
+        "manual_paper_enabled": settings.alpha_paper_execute,
         "feeds": feeds,
         "history_wallets_synced": synced,
         "operator_token_configured": bool(settings.operator_token),
@@ -113,15 +115,15 @@ async def status(session=Depends(get_session)):
                 "unknown-state recovery."
             ),
             (
-                "Keep private keys and API credentials on the server. "
-                "Explicit activation must follow execution health checks."
+                "Wallet signing and ownership verification are not implemented. "
+                "Do not enter wallet keys into this research application."
             ),
         ],
         "paper_setup": [
             "Run bash run.sh and open the displayed localhost URL.",
             "Initialize simulated capital once in Settings.",
             (
-                "Open Opportunities → Paper lab; choose a sports outcome "
+                "Open Find markets; search a team, review an outcome "
                 "and preview a small paper trade."
             ),
             (
@@ -253,6 +255,9 @@ async def setup(body: Setup, session=Depends(get_session)):
         )
     )
     await session.merge(DataState(key="canonical_portfolio", value={"id": follower.id}))
+    # Account setup starts paper trading, but never clears an existing emergency stop.
+    if await session.get(DataState, "copy_control") is None:
+        session.add(DataState(key="copy_control", value={"paused": False}))
     session.add(
         CopyAudit(
             follower_id=follower.id,

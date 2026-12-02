@@ -290,9 +290,15 @@ async def sync_markets(session: AsyncSession, limit: int | None = None) -> list[
         (await session.execute(select(Market.condition_id, Market.category))).all()
     )
     token_ids: list[str] = []
+    from app.db.evidence import DataState
+
+    link_state = await session.get(DataState, "sports_market_links")
+    links = dict(link_state.value.get("links", {})) if link_state else {}
     for m in markets:
         if not m.get("condition_id"):
             continue
+        if m.get("_event_slug"):
+            links[m["condition_id"]] = m["_event_slug"]
         await session.merge(
             Market(
                 condition_id=m["condition_id"],
@@ -312,6 +318,7 @@ async def sync_markets(session: AsyncSession, limit: int | None = None) -> list[
         )
         token_ids.extend(str(t) for t in m.get("clob_token_ids", []) if t)
 
+    await session.merge(DataState(key="sports_market_links", value={"links": links}))
     await session.commit()
     suffix = f" [{category}]" if category else ""
     log.info(

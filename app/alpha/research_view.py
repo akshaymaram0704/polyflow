@@ -53,6 +53,7 @@ def model_report(row):
         "hyperparameters": mapping("hyperparameters"),
         "comparison": mapping("comparison"),
         "data_coverage": mapping("data_coverage"),
+        "outcome_report": mapping("outcome_report"),
     }
 
 

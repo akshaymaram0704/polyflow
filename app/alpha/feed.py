@@ -12,7 +12,7 @@ import math
 import statistics
 import time
 import uuid
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from datetime import timedelta
 
 from sqlalchemy import func, or_, select
@@ -266,7 +266,15 @@ async def universe():
             if (m.category or "").lower() in categories or m.condition_id in owned
         ]
     markets.sort(
-        key=lambda m: (m.condition_id not in owned, m.condition_id not in recent, -m.liquidity)
+        key=lambda m: (
+            m.condition_id not in owned,
+            m.condition_id not in recent,
+            not (
+                m.end_date
+                and utcnow() - timedelta(hours=6) <= utc(m.end_date) <= utcnow() + timedelta(days=2)
+            ),
+            -m.liquidity,
+        )
     )
     result = {}
     for m in markets[: settings.alpha_market_limit]:
@@ -379,7 +387,33 @@ async def run_recorder(stop):
         return
     import websockets
 
+    from app.alpha.continuity import ContinuousRecorder
+
     queue = asyncio.Queue(maxsize=4000)
+    run_id = uuid.uuid4().hex
+    transport_connections = 0
+    disconnects = Counter()
+    previous = Counter()
+    rejected_reasons = Counter()
+    recorder = None
+    count = sample_count = 0
+    last_message = last_sample_at = None
+
+    def diagnostics():
+        current = recorder.diagnostics() if recorder else {}
+        for key in ("rejected_events", "outcome_recoveries", "outcome_resubscriptions"):
+            current[key] = previous[key] + current.get(key, 0)
+        current["rejection_reasons"] = dict(
+            rejected_reasons + Counter(current.get("rejection_reasons", {}))
+        )
+        return dict(
+            **current,
+            run_id=run_id,
+            transport_connections=transport_connections,
+            disconnect_reasons=dict(disconnects),
+            last_message_at=last_message,
+            last_sample_at=last_sample_at,
+        )
 
     async def writer():
         while True:
@@ -410,9 +444,13 @@ async def run_recorder(stop):
             if not metadata:
                 await asyncio.sleep(2)
                 continue
-            recorder = BookRecorder(metadata, sample_seconds=settings.alpha_sample_seconds)
+            if recorder:
+                d = recorder.diagnostics()
+                for key in ("rejected_events", "outcome_recoveries", "outcome_resubscriptions"):
+                    previous[key] += d[key]
+                rejected_reasons.update(d["rejection_reasons"])
+            recorder = ContinuousRecorder(metadata, uuid.uuid4().hex, settings.alpha_sample_seconds)
             last_ping = last_refresh = last_health = time.monotonic()
-            count, sample_count = 0, 0
             latency = deque(maxlen=1000)
             try:
                 async with websockets.connect(
@@ -422,6 +460,7 @@ async def run_recorder(stop):
                     ping_interval=20,
                     ping_timeout=30,
                 ) as ws:
+                    transport_connections += 1
                     await ws.send(json.dumps({"assets_ids": list(metadata), "type": "market"}))
                     await feed_update(
                         "alpha_market",
@@ -429,6 +468,7 @@ async def run_recorder(stop):
                         source=settings.ws_url,
                         tokens=len(metadata),
                         connection=recorder.connection,
+                        continuity=diagnostics(),
                     )
                     while not stop.is_set():
                         if task.done():
@@ -439,28 +479,20 @@ async def run_recorder(stop):
                             last_ping = now
                         if now - last_refresh > 60:
                             next_meta = await universe()
-                            if set(next_meta) != set(metadata):
-                                break  # reconnect with complete snapshots and new provenance
-                            recorder.metadata = next_meta
+                            added, removed = recorder.update_metadata(next_meta)
+                            for operation, assets in (
+                                ("unsubscribe", removed),
+                                ("subscribe", added),
+                            ):
+                                if assets:
+                                    await ws.send(
+                                        json.dumps(
+                                            {"assets_ids": sorted(assets), "operation": operation}
+                                        )
+                                    )
+                            metadata = next_meta
                             last_refresh = now
-                        try:
-                            raw = await asyncio.wait_for(ws.recv(), 1)
-                        except TimeoutError:
-                            continue
-                        received = utcnow()
-                        if raw in ("PONG", "PING"):
-                            continue
-                        data = json.loads(raw)
-                        for event in data if isinstance(data, list) else [data]:
-                            tape, samples = recorder.consume(event, received)
-                            for cls, rows in ((TapeEvent, tape), (MarketSample, samples)):
-                                for row in rows:
-                                    await asyncio.wait_for(queue.put((cls, row)), 10)
-                            count += len(tape)
-                            sample_count += len(samples)
-                            latency.extend(
-                                (r["received_at"] - r["source_at"]).total_seconds() for r in tape
-                            )
+                        await recorder.recover(ws, now)
                         if now - last_health > 10:
                             await feed_update(
                                 "alpha_market",
@@ -471,6 +503,8 @@ async def run_recorder(stop):
                                 events=count,
                                 samples=sample_count,
                                 queue_depth=queue.qsize(),
+                                continuity=diagnostics(),
+                                sample_seconds=settings.alpha_sample_seconds,
                                 source_latency_median=statistics.median(latency)
                                 if latency
                                 else None,
@@ -479,18 +513,40 @@ async def run_recorder(stop):
                                 ]
                                 if latency
                                 else None,
-                                sample_seconds=settings.alpha_sample_seconds,
                             )
                             last_health = now
+                        try:
+                            raw = await asyncio.wait_for(ws.recv(), 1)
+                        except TimeoutError:
+                            continue
+                        received = utcnow()
+                        last_message = received.isoformat()
+                        if raw in ("PONG", "PING"):
+                            continue
+                        data = json.loads(raw)
+                        for event in data if isinstance(data, list) else [data]:
+                            tape, samples = recorder.consume(event, received)
+                            for cls, rows in ((TapeEvent, tape), (MarketSample, samples)):
+                                for row in rows:
+                                    await asyncio.wait_for(queue.put((cls, row)), 10)
+                            count += len(tape)
+                            sample_count += len(samples)
+                            if samples:
+                                last_sample_at = received.isoformat()
+                            latency.extend(
+                                (r["received_at"] - r["source_at"]).total_seconds() for r in tape
+                            )
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
+                disconnects[type(exc).__name__ + ": " + str(exc)[:120]] += 1
                 await feed_update(
                     "alpha_market",
                     status="API ERROR",
                     source=settings.ws_url,
                     error=f"{type(exc).__name__}: {str(exc)[:180]}",
                     connection=recorder.connection,
+                    continuity=diagnostics(),
                 )
                 if task.done():
                     task.result()  # persistence failures are fatal, not reconnectable
@@ -505,7 +561,15 @@ async def run_recorder(stop):
                 status="API ERROR",
                 source=settings.ws_url,
                 error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                continuity=diagnostics(),
             )
             raise
         else:
-            await feed_update("alpha_market", status="STOPPED", source=settings.ws_url)
+            await feed_update(
+                "alpha_market",
+                status="STOPPED",
+                source=settings.ws_url,
+                continuity=diagnostics(),
+                events=count,
+                samples=sample_count,
+            )

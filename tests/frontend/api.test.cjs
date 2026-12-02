@@ -57,3 +57,31 @@ test('research freshness distinguishes stopped historical tape from recent obser
  assert.match(context.researchDataSummary({}),/No book samples have been recorded/);
  assert.match(context.researchDataSummary({sample_window:{status:'RECENT OBSERVATIONS'}}),/Recent stored samples are available/);
 });
+
+test('expired selected outcome is never silently replaced with another trade',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={location:{hash:'#/paper/expired'},title:(...x)=>x.join(' '),
+   request:async path=>path==='/alpha/paper/markets'?{items:[{asset:'different'}]}:path==='/portfolio'?{setup_required:false}: {}};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const html=await context.paperPage();
+ assert.match(html,/no longer in the current feed/);assert.doesNotMatch(html,/<form|value="different"/);
+});
+
+test('stale market cards cannot start trades and missing predictions remain absent',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:String,badge:String,num:String,price:String,pct:String,money:String};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const market={asset:'asset',title:'NBA game',outcome:'Home',ask:.5,bid:.49,fresh:false};
+ assert.match(context.marketCard(market),/Waiting for fresh quote/);
+ assert.doesNotMatch(context.marketCard(market),/href="#\/paper\//);
+ assert.match(context.marketCard({...market,fresh:true}),/href="#\/paper\/asset"/);
+});
+
+test('NBA results distinguish outcome research from actionable picks',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:String,badge:String,num:String,date:String,table:(h,rows)=>JSON.stringify(rows)};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ assert.match(context.nbaOutcomeReport(null),/No saved NBA evaluation/);
+ const html=context.nbaOutcomeReport({outcome_report:{games:2450,teams:30,splits:{test:{model:{games:516,log_loss:0,brier:0},home_rate:{log_loss:.69}}}},limitations:[]});
+ assert.match(html,/No live picks or wallet orders/);assert.match(html,/Historical holdout reused/);assert.match(html,/"0","0.69","0"/);
+});

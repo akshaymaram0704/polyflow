@@ -38,7 +38,7 @@ async def alpha_cycle():
     from app.alpha.router import evaluate_cycle
 
     result = await evaluate_cycle()
-    if settings.alpha_paper_execute:
+    if settings.alpha_paper_execute and settings.alpha_auto_paper_execute:
         from app.alpha.execution import PaperExecutionProvider
         from app.db.alpha import AlphaDecision
         from app.db.evidence import Follower

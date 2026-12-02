@@ -1,0 +1,64 @@
+# Single-operator paper deployment. A public multiuser/wallet service is not implemented.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: polyflow
+      POSTGRES_DB: polyflow
+      POSTGRES_PASSWORD: ${POLYFLOW_DB_PASSWORD:?Set a unique database password}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U polyflow -d polyflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    restart: unless-stopped
+    command: [api]
+    environment: &runtime
+      POLYFLOW_ENV: production
+      POLYFLOW_DATABASE_URL: postgresql+asyncpg://polyflow:${POLYFLOW_DB_PASSWORD:?Set a unique database password}@postgres:5432/polyflow
+      POLYFLOW_REDIS_URL: redis://redis:6379/0
+      POLYFLOW_OPERATOR_TOKEN: ${POLYFLOW_OPERATOR_TOKEN:?Set a unique operator token}
+      POLYFLOW_LOCAL_PAPER_ACCESS: "false"
+      POLYFLOW_USE_FIXTURES: "false"
+      POLYFLOW_RUN_WORKER_IN_API: "false"
+      POLYFLOW_TRADING_ENABLED: "false"
+      POLYFLOW_COPY_ENABLED: "false"
+      POLYFLOW_ALPHA_ENABLED: "true"
+      POLYFLOW_ALPHA_CATEGORIES: Sports
+      POLYFLOW_CATEGORY: sports
+      POLYFLOW_ALPHA_PAPER_EXECUTE: "true"
+      POLYFLOW_ALPHA_AUTO_PAPER_EXECUTE: "false"
+      POLYFLOW_HTTP_CONCURRENCY: "4"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    build: .
+    restart: unless-stopped
+    command: [worker]
+    environment: *runtime
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata:
+  redisdata:

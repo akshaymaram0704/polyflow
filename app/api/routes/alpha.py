@@ -278,6 +278,42 @@ class Execute(BaseModel):
     decision_id: str
 
 
+@router.get("/markets")
+async def market_board(
+    search: str = Query("", max_length=100),
+    min_price: float = Query(0.12, ge=0.01, le=0.95),
+    max_price: float = Query(0.65, ge=0.01, le=0.95),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(40, ge=1, le=100),
+    session=Depends(get_session),
+):
+    from app.alpha.market_view import sports_quotes
+
+    if min_price > max_price:
+        raise HTTPException(422, "Minimum price must not exceed maximum price")
+    now = utcnow()
+    observed = await sports_quotes(session, now)
+    items = [
+        x
+        for x in observed
+        if min_price <= x["ask"] <= max_price
+        and search.casefold() in (x["title"] + " " + x["outcome"]).casefold()
+    ]
+    return dict(
+        items=items[offset : offset + limit],
+        total=len(items),
+        observed_outcomes=len(observed),
+        fresh_outcomes=sum(x["fresh"] for x in observed),
+        as_of=now,
+        refresh_seconds=5,
+        stream=feed_view(await session.get(DataState, "feed:alpha_market"), 30),
+        verification=feed_view(await session.get(DataState, "feed:alpha_rest"), 20),
+        scope="Selected sports markets; not the entire Polymarket catalog",
+        recommendations=[],
+        live_execution_available=False,
+    )
+
+
 @router.post("/execute", dependencies=[Depends(access)])
 async def execute(body: Execute, session=Depends(get_session)):
     from app.alpha.execution import PaperExecutionProvider

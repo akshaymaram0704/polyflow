@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     alpha_decision_seconds: int = Field(default=30, ge=5, le=300)
     alpha_quote_age_seconds: float = Field(default=10, ge=1, le=60)
     alpha_paper_execute: bool = False
+    alpha_auto_paper_execute: bool = False
     alpha_router_owns_entries: bool = False
     alpha_max_open_orders: int = Field(default=20, ge=1, le=100)
     alpha_risk_buffer_per_share: float = Field(default=0.002, ge=0, le=0.1)

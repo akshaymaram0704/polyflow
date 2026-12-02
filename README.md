@@ -1,20 +1,8 @@
-> **Career-fair paper demo:** See [the demo guide](docs/CAREER_FAIR_GUIDE.md) for the trained model, browser-tested paper workflow and actual validation results. Run `bash run.sh`, then open `/dashboard#/research`. The model is experimental and has not beaten its no-move baseline on the recorded test period.
+# PolyFlow — live sports markets and paper research
 
-# PolyFlow — quantitative alpha + execution research
+PolyFlow streams public Polymarket books, verifies executable quotes and lets an operator preview, submit and close simulated trades. **Find markets → review paper trade → Portfolio → Activity** is the main workflow. Research keeps NBA game-outcome experiments separate from short-term price forecasts. Neither model currently supplies validated picks or real-money orders.
 
-PolyFlow records public market events and evaluates smart-money and complete-set
-opportunities: **Observe → alpha → net edge → shared risk → paper execution →
-markouts and accounting**. The navigation is Dashboard, Opportunities, Traders,
-Activity, Portfolio, Research, Settings. Trader research and configurations remain.
-
-**Operational mode: public-wallet POLLING and observed-depth PAPER execution.**
-Live alpha orders are unavailable. Profitability evidence is **INSUFFICIENT**.
-The launcher makes the alpha router own new entries; wallet buys become evidence.
-Existing copy exits and the canonical paper ledger remain. Directional/maker models
-abstain until supported; verified complete sets have a guarded paper-only provider.
-See [the alpha report](docs/ALPHA_ENGINE_REPORT.md) and
-[starting audit](docs/ALPHA_STARTING_AUDIT.md). The earlier
-[copy report](docs/COPY_PRODUCT_REPORT.md) documents reused infrastructure.
+The local app is a single-operator paper service. Wallet connection, public multiuser accounts and a demonstrated trading edge are unfinished. See [current results](docs/CONTINUITY_AND_NBA_RESULTS_2026-12-02.md), [NBA protocol](docs/NBA_OUTCOME_PROTOCOL.md) and [deployment status](docs/DEPLOYMENT_READINESS.md). Earlier [alpha](docs/ALPHA_ENGINE_REPORT.md) and [copy](docs/COPY_PRODUCT_REPORT.md) reports describe retained infrastructure.
 
 ## Run locally
 
@@ -30,20 +18,18 @@ Open **http://127.0.0.1:8000/**. Keep that terminal running. Ctrl+C stops it.
 For an existing prepared checkout, only `cd ...` and `bash run.sh` are needed.
 Use `POLYFLOW_PORT=8001 bash run.sh` if port 8000 is already occupied.
 
-The launcher uses `polyflow_live.db`, all market categories, the in-process worker,
+The launcher uses `polyflow_live.db`, sports markets, the in-process worker,
 and 5-second wallet polling. No Polymarket private key is needed for public data
 or paper fills. SQLite tables are added at startup; existing cash/positions persist.
 History starts immediately, prioritizing unsynchronized wallets in batches of 30.
 A new database first discovers candidates; upstream latency can take several minutes.
 
-1. Settings → initialize simulated capital once. Existing capital cannot be reset.
-2. Traders → inspect wallet history, Quant, Copyability and category/horizon evidence.
-3. Track / configure → preserve tracking and legacy copy controls.
-4. Opportunities → inspect net-edge evaluations and frozen decision audits.
-5. Research → inspect feed latency, markout coverage and unavailable models.
-6. Activity explains each fill/skip and exposes its complete decision audit.
-7. Portfolio shows the same server cash, positions, fees and marked equity.
-8. Pause all cancels pending decisions; release it explicitly in Settings.
+1. **Find markets:** search teams or outcomes, check current buy/sell prices, spread, fees and quote age. The default 12–65¢ range excludes near-certain favorites; it does not prove an edge.
+2. **Review paper trade:** initialize a simulated balance if needed, enter a budget and preview a fresh quote. Confirm explicitly to record a paper fill. No wallet or deposit is needed.
+3. **Portfolio:** inspect shares, fees and profit/loss; use Preview close to sell a paper position at an independently refreshed bid.
+4. **Activity:** see fills, rejected orders and their recorded reasons. Skips are separate from available market quotes.
+5. **Research:** inspect model comparisons, real data coverage and freshness. Trader research and legacy configuration links are available here.
+6. **Settings:** set risk limits, inspect connections and manage operator access. Pause all blocks paper entries and exits; resume explicitly in Settings.
 
 Stopping a trader does not liquidate its positions; configured leader exits remain
 tracked. Stopped inventory still reserves capital. Global/individual pause blocks
@@ -52,10 +38,10 @@ both entries and exits. Neither control silently fabricates a liquidation.
 ## Configuration and access
 
 `.env.example` documents deployment settings. `run.sh` supplies local defaults;
-Docker uses a separate worker and requires `POLYFLOW_COPY_ENABLED=true` in `.env`.
+Docker uses a separate worker; see `compose.production.yml`. Wallet copying is optional for manual paper trades.
 For remote access set a strong `POLYFLOW_OPERATOR_TOKEN` on the server, then use
-Settings → Connect. The UI holds this token only in memory. Local paper access
-requires localhost client/Host and same-origin requests. This is a single-operator
+Settings → Connect. The UI holds this token only in memory. Local development paper access
+requires localhost client/Host and same-origin requests and is disabled in production. This is a single-operator
 application, not multiuser account isolation.
 
 The supported account API is `/product/*`. Legacy synthetic recommendation,

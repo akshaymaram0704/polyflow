@@ -88,7 +88,7 @@ function positionTable(p) {
       `<span class="${sign(x.unrealized_pnl)}">${money(x.unrealized_pnl)}</span>`,
       `${esc(date(x.verified_at || x.quote_at))}<br><small>${esc(x.mark_status)}</small>`,
     ]),
-    "No open paper positions. Start an experiment from Opportunities → Paper lab.",
+    "No open paper positions. Go to Find markets to review a paper trade.",
   );
 }
 function activityTable(items, compact = false) {
@@ -397,9 +397,9 @@ async function portfolio() {
   if (p.setup_required) return setupNotice();
   return (
     title(
-      "Canonical account",
+      "Your paper account",
       "Portfolio.",
-      "One server ledger owns cash, positions, fills, fees and P&L.",
+      "Your simulated cash, positions, fees and profit or loss.",
     ) +
     metrics([
       ["Cash", money(p.cash)],
@@ -447,9 +447,9 @@ async function settingsPage() {
     title(
       "Operations",
       "Settings & health.",
-      "Paper mode is the only operational execution mode. Credentials stay on the server.",
+      "Manage your paper account and check live data connections. Wallet trading is not connected.",
     ) +
-    `<div class="grid-two"><section class="panel"><h2>Paper account</h2>${error ? `<div class="error-box">${esc(error)}</div>` : p.setup_required ? `<form id="setup"><label>Initial simulated capital ($)<br><input name="capital" type="number" min="10" max="1000000" value="10000" required></label><p><button class="primary">Initialize paper portfolio</button></p><p class="inline-error" id="form-error"></p></form>` : `<p>${badge("PAPER")} ${money(p.cash)} cash · ${money(p.equity)} equity</p><p class="muted">Initialized once; browser refreshes never reset this balance.</p>`}<p>Worker ${s.copy_enabled ? "enabled" : "disabled"} · wallet detection <strong>POLLING every ${s.poll_seconds}s</strong></p><button id="global-resume" ${s.global_paused ? "" : "disabled"}>${s.global_paused ? "Release global pause" : "Paper execution enabled"}</button></section><section class="panel"><h2>Operator access</h2><p>Local paper access: ${s.local_paper_access ? "enabled for localhost" : "disabled"}. For remote access, set <code>POLYFLOW_OPERATOR_TOKEN</code> on the server.</p><form id="authorize"><label>Operator token<br><input name="token" type="password" autocomplete="off" required></label><p><button>Connect</button></p></form><p class="muted">Held in page memory only. Never saved in browser storage.</p></section></div>` +
+    `<div class="grid-two"><section class="panel"><h2>Paper account</h2>${error ? `<div class="error-box">${esc(error)}</div>` : p.setup_required ? `<form id="setup"><label>Initial simulated capital ($)<br><input name="capital" type="number" min="10" max="1000000" value="10000" required></label><p><button class="primary">Initialize paper portfolio</button></p><p class="inline-error" id="form-error"></p></form>` : `<p>${badge("PAPER")} ${money(p.cash)} cash · ${money(p.equity)} equity</p><p class="muted">Initialized once; browser refreshes never reset this balance.</p>`}<p>Manual paper trading ${s.manual_paper_enabled ? "enabled" : "disabled"} · automatic wallet copying ${s.copy_enabled ? "enabled" : "disabled"}</p><button id="global-resume" ${s.global_paused ? "" : "disabled"}>${s.global_paused ? "Release global pause" : "Paper execution enabled"}</button></section><section class="panel"><h2>Operator access</h2><p>Local paper access: ${s.local_paper_access ? "enabled for localhost" : "disabled"}. For remote access, set <code>POLYFLOW_OPERATOR_TOKEN</code> on the server.</p><form id="authorize"><label>Operator token<br><input name="token" type="password" autocomplete="off" required></label><p><button>Connect</button></p></form><p class="muted">Held in page memory only. Never saved in browser storage.</p></section></div>` +
     `${
       p && !p.setup_required
         ? `<section class="panel"><h2>Global portfolio risk limits</h2><form id="risk-form"><div class="form-grid">${[
@@ -690,7 +690,9 @@ async function route(background = false) {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   const key = parts[0] || "";
   const routes = {
-    "": alphaDashboard,
+    "": marketsPage,
+    markets: marketsPage,
+    overview: alphaDashboard,
     opportunities: opportunitiesPage,
     traders: alphaTraders,
     research: researchPage,
@@ -730,9 +732,10 @@ async function route(background = false) {
 async function refreshStatus() {
   try {
     latestStatus = await request("/status");
-    const t = latestStatus.feeds.tracking;
+    const t = latestStatus.feeds.alpha_market;
+    const q = latestStatus.feeds.alpha_rest;
     $("#system-strip").innerHTML =
-      `${badge(latestStatus.global_paused ? "GLOBALLY PAUSED" : "PAPER MODE")}<span>Wallet detection: ${esc(t.status)} · ${latestStatus.poll_seconds}s polling</span><span>History: ${latestStatus.history_wallets_synced} wallets synced</span><span>Last successful poll: ${esc(date(t.last_success))}</span><a href="#/settings">System health →</a>`;
+      `${badge(latestStatus.global_paused ? "PAPER TRADING PAUSED" : "PAPER MODE")}<span>Market stream: ${esc(t.status)}</span><span>Quote verification: ${esc(q.status)}</span><span>Quotes refresh every 5s</span><a href="#/settings">Connection details</a>`;
   } catch (e) {
     $("#system-strip").innerHTML =
       `${badge("API ERROR")} ${esc(e.message)} <a href="#/settings">Troubleshoot</a>`;
@@ -757,7 +760,8 @@ setInterval(() => {
   const key = location.hash.replace(/^#\/?/, "");
   if (
     !pageBusy &&
-    ["", "activity", "portfolio", "my-traders", "opportunities"].includes(key) &&
+    ["", "markets", "overview", "activity", "portfolio", "my-traders", "opportunities"].includes(key) &&
+    !document.activeElement?.matches('input,select,textarea') &&
     !document.querySelector("details[open]")
   )
     route(true);

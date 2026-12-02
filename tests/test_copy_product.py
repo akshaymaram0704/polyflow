@@ -528,3 +528,55 @@ async def test_missing_score_gets_research_haircut_not_full_confidence(product):
     activity = (await client.get("/product/activity")).json()["items"][0]
     assert activity["decision"]["sizing_evidence_weight"] == 0.1
     assert activity["fill"]["notional"] <= 1.000001
+
+
+async def test_first_account_initializes_control_but_preserves_emergency_stop(product):
+    from app.db.evidence import DataState
+
+    client, factory, monkeypatch = product
+    assert (await client.get("/product/status")).json()["global_paused"]
+    assert (await client.post("/product/setup", json={"capital": 1000})).status_code == 200
+    assert not (await client.get("/product/status")).json()["global_paused"]
+    assert (await client.post("/product/control", json={"paused": True})).status_code == 200
+    assert (await client.post("/product/setup", json={"capital": 2000})).status_code == 409
+    async with factory() as s:
+        assert (await s.get(DataState, "copy_control")).value["paused"] is True
+        assert (await s.get(Follower, "primary-paper")).cash == 1000
+
+
+async def test_production_never_trusts_localhost_without_operator_token(product):
+    from fastapi import HTTPException
+    from starlette.requests import Request
+
+    from app.api.routes.product import access
+
+    _, _, monkeypatch = product
+    monkeypatch.setattr(settings, "env", "production")
+    monkeypatch.setattr(settings, "local_paper_access", True)
+    request = Request(
+        {
+            "type": "http",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/",
+            "query_string": b"",
+            "headers": [(b"host", b"127.0.0.1")],
+            "client": ("127.0.0.1", 9999),
+            "server": ("127.0.0.1", 8000),
+        }
+    )
+    with pytest.raises(HTTPException) as denied:
+        await access(request)
+    assert denied.value.status_code == 401
+
+
+@pytest.mark.parametrize("paused", [True, False])
+async def test_initial_setup_preserves_preexisting_global_control(product, paused):
+    from app.db.evidence import DataState
+
+    client, factory, _ = product
+    async with factory() as s:
+        s.add(DataState(key="copy_control", value={"paused": paused}))
+        await s.commit()
+    assert (await client.post("/product/setup", json={"capital": 1000})).status_code == 200
+    assert (await client.get("/product/status")).json()["global_paused"] == paused

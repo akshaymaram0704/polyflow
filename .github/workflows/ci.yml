@@ -79,6 +79,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Validate production Compose
+        run: docker compose -f compose.production.yml config --quiet
+        env:
+          POLYFLOW_DB_PASSWORD: ci-validation-only
+          POLYFLOW_OPERATOR_TOKEN: ci-validation-only
+
       - name: Build image (no push)
         uses: docker/build-push-action@v6
         with:

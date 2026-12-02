@@ -50,18 +50,26 @@ async def _run_forever() -> None:
         except NotImplementedError:  # Windows
             pass
 
+    waiter = asyncio.create_task(stop.wait())
     try:
-        await stop.wait()
+        if settings.alpha_enabled and not settings.use_fixtures:
+            recorders = [t for t in tasks if t.get_name() == "market-recorder"]
+            done, _ = await asyncio.wait([waiter, *recorders], return_when=asyncio.FIRST_COMPLETED)
+            if waiter not in done:
+                for task in done:
+                    task.result()
+                raise RuntimeError("Market recorder stopped; restarting worker is required")
+        else:
+            await waiter
     finally:
+        waiter.cancel()
+        await asyncio.gather(waiter, return_exceptions=True)
         log.info("Shutting down worker...")
         scheduler.shutdown(wait=False)
         stop.set()
         for task in tasks:
             task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 def main() -> None:

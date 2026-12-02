@@ -95,10 +95,10 @@ async def _start_in_process_worker(stop: asyncio.Event, app: FastAPI) -> list[as
                 log.error("initial %s failed: %s", step.__name__, exc)
 
     # No market/history network call delays HTTP readiness or the copy scheduler.
-    seed_task = asyncio.create_task(seed())
+    seed_task = asyncio.create_task(seed(), name="startup-ingestion")
     from app.alpha.feed import run_recorder
 
-    return [seed_task, asyncio.create_task(run_recorder(stop))]
+    return [seed_task, asyncio.create_task(run_recorder(stop), name="market-recorder")]
 
 
 def create_app() -> FastAPI:

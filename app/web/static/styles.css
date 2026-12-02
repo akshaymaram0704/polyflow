@@ -9,6 +9,19 @@
   --red: #f09a93;
   --blue: #9dd9df;
 }
+.market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 20px; }
+.market-card { display: flex; flex-direction: column; }
+.market-card h2 { font-size: 1.15rem; line-height: 1.45; margin: 18px 0 4px; }
+.market-card .actions { margin-top: auto; padding-top: 12px; }
+.market-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.market-outcome { color: var(--green); font-weight: 600; }
+.market-price { font-size: 2rem; font-weight: 600; }
+.market-price small { color: var(--muted); font-size: .875rem; font-weight: 400; }
+.quote-facts { display: grid; gap: 10px; font-size: .875rem; }
+.quote-facts > div { display: flex; justify-content: space-between; gap: 16px; }
+.quote-facts dt { color: var(--muted); }
+.quote-facts dd { margin: 0; text-align: right; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 * {
   box-sizing: border-box;
 }
@@ -17,7 +30,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    14px/1.55 -apple-system,
+    16px/1.55 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
@@ -40,7 +53,7 @@ header {
   font-size: 22px;
 }
 .brand span {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   color: var(--muted);
   border-left: 1px solid var(--line);
@@ -62,7 +75,7 @@ a:hover {
 }
 nav a {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 nav a.active {

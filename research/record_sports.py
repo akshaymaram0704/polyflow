@@ -30,6 +30,17 @@ def select_markets(rows, count, now):
     return sorted(eligible, key=order)[:count]
 
 
+def remaining_seconds(start, started_at, minutes):
+    """Respect both elapsed and wall deadlines, including laptop suspend/resume."""
+    return max(
+        0,
+        min(
+            minutes * 60 - (time.monotonic() - start),
+            (started_at + timedelta(minutes=minutes) - datetime.now(UTC)).total_seconds(),
+        ),
+    )
+
+
 async def record(root, minutes, markets):
     from app.cache.redis import close_cache
     from app.clients.polymarket import close_client
@@ -64,6 +75,7 @@ async def capture(root, minutes, markets):
     from app.alpha.feed import run_recorder
     from app.clients.polymarket import get_client
     from app.db.alpha import MarketSample, TapeEvent
+    from app.db.evidence import DataState
     from app.db.models import Market
     from app.db.session import SessionLocal, init_db
     from research.overnight import atomic, digest, now
@@ -95,7 +107,11 @@ async def capture(root, minutes, markets):
             ),
             "recorder_sha256": {
                 path: digest(Path(__file__).resolve().parents[1] / path)
-                for path in ("research/record_sports.py", "app/alpha/feed.py")
+                for path in (
+                    "research/record_sports.py",
+                    "app/alpha/feed.py",
+                    "app/alpha/continuity.py",
+                )
             },
             "markets": json.loads(json.dumps(selected, default=str)),
         },
@@ -103,9 +119,10 @@ async def capture(root, minutes, markets):
     stop = asyncio.Event()
     task = asyncio.create_task(run_recorder(stop))
     start = time.monotonic()
+    started_at = datetime.now(UTC)
     status = {}
     try:
-        while time.monotonic() - start < minutes * 60:
+        while remaining_seconds(start, started_at, minutes) > 0:
             if task.done():
                 task.result()
                 raise RuntimeError("Recorder stopped before deadline")
@@ -115,6 +132,7 @@ async def capture(root, minutes, markets):
                 covered = await session.scalar(
                     select(func.count(func.distinct(MarketSample.market)))
                 )
+                feed = await session.get(DataState, "feed:alpha_market")
             status = {
                 "at": now(),
                 "stage": "recording",
@@ -124,17 +142,21 @@ async def capture(root, minutes, markets):
                 "elapsed_seconds": time.monotonic() - start,
                 "maximum_minutes": minutes,
                 "orders_enabled": False,
+                "started_at": started_at.isoformat(),
+                "deadline_at": (started_at + timedelta(minutes=minutes)).isoformat(),
+                "continuity": feed.value.get("continuity", {}) if feed else {},
             }
             atomic(root / "recording-status.json", status)
             print(json.dumps(status), flush=True)
             if sum(p.stat().st_size for p in root.glob("*.db*")) >= 512 * 1024 * 1024:
                 status["early_stop"] = "512 MiB database guard"
                 break
-            await asyncio.sleep(min(30, max(0, minutes * 60 - (time.monotonic() - start))))
+            await asyncio.sleep(min(30, remaining_seconds(start, started_at, minutes)))
     finally:
         stop.set()
         await asyncio.wait_for(task, 20)
         async with SessionLocal() as session:
+            feed = await session.get(DataState, "feed:alpha_market")
             status.update(
                 events=await session.scalar(select(func.count()).select_from(TapeEvent)),
                 samples=await session.scalar(select(func.count()).select_from(MarketSample)),
@@ -142,6 +164,8 @@ async def capture(root, minutes, markets):
                     select(func.count(func.distinct(MarketSample.market)))
                 ),
                 elapsed_seconds=time.monotonic() - start,
+                wall_elapsed_seconds=(datetime.now(UTC) - started_at).total_seconds(),
+                continuity=feed.value.get("continuity", {}) if feed else {},
             )
     atomic(
         root / "recording-status.json",
