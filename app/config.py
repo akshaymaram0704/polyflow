@@ -85,6 +85,7 @@ class Settings(BaseSettings):
     score_max_age_seconds: int = Field(default=3600, ge=60)
     history_positions_limit: int = Field(default=500, ge=50, le=5000)
     nba_enabled: bool = False
+    nba_external_worker: bool = False
     nba_archive_dir: str = "research/data/nba"
     alpha_enabled: bool = True
     alpha_categories: str = ""  # comma-separated; empty means all categories

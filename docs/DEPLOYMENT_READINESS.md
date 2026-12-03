@@ -52,3 +52,11 @@ quarter-hour PDFs from the accessible official public host. Every PDF header mus
 match its requested timestamp. Failed fetches do not refresh an old report's timestamp. Incomplete/stale sources disable the separate availability challenger.
 See `NBA_AVAILABILITY_RESULTS_2026-12-02.md` for the negative first experiment result,
 source limitations and exact reproduction procedure.
+
+## December 3 continuity update
+
+See `NBA_RECORDING_RECOVERY_2026-12-03.md` and `NBA_HOSTING.md` for the isolated NBA
+supervisor, checksummed journal migration, private Docker profile and hosting setup.
+Local recovery is installed; a remote server still requires account access and
+resource approval. The user requested hosting assistance; no paid resource or
+public endpoint has been created yet.

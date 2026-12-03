@@ -19,7 +19,7 @@ from app.db.evidence import DataState
 from app.db.models import Market
 from app.db.session import SessionLocal
 from app.logging import get_logger
-from app.nba import bankroll, lineups, nightly
+from app.nba import bankroll, continuity, lineups, nightly
 from app.nba.availability_model import live_features
 from app.nba.edge import compare, forward_summary, freeze_candidate, settlement
 from app.nba.model import features, probability, timestamp
@@ -46,14 +46,28 @@ async def refresh():
         return
     async with _running:
         try:
-            await collect()
+            async with asyncio.timeout(90):
+                await collect()
         except Exception as exc:
-            log.warning("NBA refresh failed: %s", str(exc)[:250])
+            reason = str(exc)[:250] or type(exc).__name__
+            log.warning("NBA refresh failed: %s", reason)
             async with SessionLocal() as session:
+                await lock(session)
+                now = utcnow()
+                prior = await session.get(DataState, "nba:continuity")
+                await upsert(
+                    session,
+                    "nba:continuity",
+                    continuity.update(prior.value if prior else None, now, reason),
+                )
+                key = "nba:slate:" + now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+                slate = await session.get(DataState, key)
+                if slate:
+                    await upsert(session, key, continuity.failed_windows(slate.value, now, reason))
                 await upsert(
                     session,
                     "nba:health",
-                    dict(status="ERROR", at=utcnow().isoformat(), error=str(exc)[:250]),
+                    dict(status="ERROR", at=now.isoformat(), error=reason),
                 )
                 await session.commit()
 
@@ -375,6 +389,12 @@ async def collect():
                 matched=sum(len(r["outcomes"]) == 2 for r in comparisons),
             ),
         )
+        prior_continuity = await session.get(DataState, "nba:continuity")
+        await upsert(
+            session,
+            "nba:continuity",
+            continuity.update(prior_continuity.value if prior_continuity else None, now),
+        )
         await session.commit()
 
 
@@ -384,7 +404,8 @@ async def reconcile():
         return
     async with _settling:
         try:
-            counts = await resolve()
+            async with asyncio.timeout(90):
+                counts = await resolve()
             status = dict(
                 status="DEGRADED" if counts["errors"] else "CHECKED",
                 at=utcnow().isoformat(),
@@ -528,8 +549,15 @@ async def view(session):
         )
         for s in slate_rows
     ]
+    from app.nba.worker import recorder_health
+
+    continuity_row = await session.get(DataState, "nba:continuity")
     return {
         **value,
+        "recorder": recorder_health(settings.nba_archive_dir)
+        if settings.nba_external_worker
+        else {"status": "IN PROCESS", "supervised": False},
+        "continuity": continuity_row.value if continuity_row else {},
         "health": health_view,
         "paper_plan": dict(bankroll.PLAN),
         "nightly": night_reports[:7],

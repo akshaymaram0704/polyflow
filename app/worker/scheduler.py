@@ -92,52 +92,56 @@ def build_scheduler() -> AsyncIOScheduler:
         (alpha_specializations, 300, "alpha_specializations"),
     ):
         scheduler.add_job(job, "interval", seconds=seconds, id=name, max_instances=1, coalesce=True)
-    if settings.nba_enabled:
-        from app.db.base import utcnow
-        from app.nba.official import refresh as refresh_official
-        from app.nba.roles import refresh as refresh_roles
-        from app.nba.service import reconcile, refresh
-
-        scheduler.add_job(
-            reconcile,
-            "interval",
-            minutes=2,
-            id="nba_settlements",
-            max_instances=1,
-            coalesce=True,
-            misfire_grace_time=120,
-            next_run_time=utcnow(),
-        )
-
-        scheduler.add_job(
-            refresh_official,
-            "interval",
-            minutes=5,
-            id="nba_official_report",
-            misfire_grace_time=300,
-            max_instances=1,
-            coalesce=True,
-            next_run_time=utcnow(),
-        )
-
-        scheduler.add_job(
-            refresh_roles,
-            "interval",
-            hours=6,
-            id="nba_player_roles",
-            max_instances=1,
-            coalesce=True,
-            next_run_time=utcnow(),
-        )
-
-        scheduler.add_job(
-            refresh,
-            "interval",
-            seconds=30,
-            id="nba_research",
-            misfire_grace_time=30,
-            max_instances=1,
-            coalesce=True,
-            next_run_time=utcnow(),
-        )
+    if settings.nba_enabled and not settings.nba_external_worker:
+        add_nba_jobs(scheduler)
     return scheduler
+
+
+def add_nba_jobs(scheduler):
+    from app.db.base import utcnow
+    from app.nba.official import refresh as refresh_official
+    from app.nba.roles import refresh as refresh_roles
+    from app.nba.service import reconcile, refresh
+
+    scheduler.add_job(
+        reconcile,
+        "interval",
+        minutes=2,
+        id="nba_settlements",
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=120,
+        next_run_time=utcnow(),
+    )
+
+    scheduler.add_job(
+        refresh_official,
+        "interval",
+        minutes=5,
+        id="nba_official_report",
+        misfire_grace_time=300,
+        max_instances=1,
+        coalesce=True,
+        next_run_time=utcnow(),
+    )
+
+    scheduler.add_job(
+        refresh_roles,
+        "interval",
+        hours=6,
+        id="nba_player_roles",
+        max_instances=1,
+        coalesce=True,
+        next_run_time=utcnow(),
+    )
+
+    scheduler.add_job(
+        refresh,
+        "interval",
+        seconds=30,
+        id="nba_research",
+        misfire_grace_time=30,
+        max_instances=1,
+        coalesce=True,
+        next_run_time=utcnow(),
+    )

@@ -1,8 +1,12 @@
 # Single-operator paper deployment. A public multiuser/wallet service is not implemented.
+x-logging: &bounded-logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *bounded-logs
     environment:
       POSTGRES_USER: polyflow
       POSTGRES_DB: polyflow
@@ -16,6 +20,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    logging: *bounded-logs
     command: [redis-server, --appendonly, "yes"]
     volumes: [redisdata:/data]
     healthcheck:
@@ -26,6 +31,7 @@ services:
   api:
     build: .
     restart: unless-stopped
+    logging: *bounded-logs
     command: [api]
     environment: &runtime
       POLYFLOW_ENV: production
@@ -37,14 +43,16 @@ services:
       POLYFLOW_RUN_WORKER_IN_API: "false"
       POLYFLOW_TRADING_ENABLED: "false"
       POLYFLOW_COPY_ENABLED: "false"
-      POLYFLOW_ALPHA_ENABLED: "true"
+      POLYFLOW_ALPHA_ENABLED: ${POLYFLOW_ALPHA_ENABLED:-true}
       POLYFLOW_ALPHA_CATEGORIES: Sports
       POLYFLOW_CATEGORY: sports
       POLYFLOW_ALPHA_PAPER_EXECUTE: "true"
       POLYFLOW_ALPHA_AUTO_PAPER_EXECUTE: "false"
       POLYFLOW_HTTP_CONCURRENCY: "4"
       POLYFLOW_NBA_ENABLED: ${POLYFLOW_NBA_ENABLED:-false}
+      POLYFLOW_NBA_EXTERNAL_WORKER: ${POLYFLOW_NBA_EXTERNAL_WORKER:-false}
       POLYFLOW_NBA_ARCHIVE_DIR: /app/research/data/nba
+    volumes: [nbadata:/app/research/data/nba:ro]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -57,11 +65,28 @@ services:
   worker:
     build: .
     restart: unless-stopped
+    logging: *bounded-logs
     command: [worker]
     environment: *runtime
     volumes: [nbadata:/app/research/data/nba]
     depends_on:
       api: {condition: service_healthy}
+  nba:
+    build: .
+    profiles: [nba]
+    restart: unless-stopped
+    logging: *bounded-logs
+    command: [python, -m, app.nba.worker]
+    environment: *runtime
+    volumes: [nbadata:/app/research/data/nba]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -m, app.nba.worker, --check]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
 volumes:
   pgdata:
   redisdata:
