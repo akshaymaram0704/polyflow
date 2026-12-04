@@ -5,17 +5,18 @@ Idle-sleep prevention cannot make a closed or offline laptop record market data.
 The temporary local process was also absent on December 3. A supervisor improves
 recovery, but an online host is required for independence from the laptop.
 
-## Deployment prepared for approval
+## Deployed student host
 
-Use an Ubuntu 24.04 server with at least 2 GiB RAM and 50 GiB disk. DigitalOcean's
-bundled Basic 2 GiB / 1 vCPU plan is listed at $12/month before taxes, optional
-backups and overage: https://www.digitalocean.com/pricing/droplets . Confirm the
-actual checkout price; some regions use a different v5 resource-based catalog.
-No account, payment, server or public deployment is created by this document.
+On December 3, 2026, capture moved to the operator's Azure for Students host.
+The subscription spending limit is **On**; a payment card, pay-as-you-go upgrade,
+cap removal and separately billed products are not authorized. See
+`AZURE_FREE_HOSTING.md` for the deployed resources, credit limits and operations.
+The cloud recorder continues independently when the laptop or dashboard closes.
+The original local journal remains intact; its NBA launchd auto-start is disabled.
 
 This first host runs the NBA collector, private API, PostgreSQL and Redis.
 It does not run the unrelated high-volume tick recorder or model fitting jobs.
-The local full app continues separately until cutover. Real-money execution stays
+The local full app remains separate from the hosted NBA journal. Real-money execution stays
 disabled. Models, $20 entry rules, $300 starting bankroll, and December 2–8 cohort
 remain unchanged. This is a single-operator research service, not a public product.
 
@@ -65,16 +66,18 @@ remain unchanged. This is a single-operator research service, not a public produ
 6. Connect privately from the laptop:
 
    ```sh
-   ssh -N -L 8002:127.0.0.1:8000 root@SERVER_IP
+   ssh -N -L 127.0.0.1:8002:127.0.0.1:8000 -i PRIVATE_KEY polyflow@SERVER_IP
    ```
 
    Open http://127.0.0.1:8002/dashboard#/nba . Closing the tunnel or laptop does
    not stop the server. The operator token in the server's `.env` is needed only
    for authenticated account actions; never paste it into a URL or commit it.
-7. Run `sudo bash /opt/polyflow/tools/backup_nba_host.sh` and test restoring its
-   dump into a separate PostgreSQL database. Arrange daily execution on the host
-   and a second backup copy outside the server. A backup on the same disk alone
-   does not protect against losing the server. Preserve raw source archives too.
+7. The deployed host uses `tools/backup_nba_azure.py` through the daily
+   `polyflow-backup.timer`. It stores PostgreSQL and raw NBA sources in private
+   off-host blob storage using the VM identity. A downloaded dump was restored
+   into a disposable PostgreSQL database and all frozen entries matched.
+   `backup_nba_host.sh` remains available for a local-disk backup, but that alone
+   does not protect against losing the server.
 
 ## Runtime recovery
 

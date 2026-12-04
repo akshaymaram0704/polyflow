@@ -51,8 +51,11 @@ not validated real-execution profitability. Both cohorts still show one missed g
 The temporary local collector was restarted to settle/check outstanding evidence;
 then the services were moved under macOS supervision. A controlled collector stop
 verified automatic restart and renewed live collection. No frozen entry or official
-settlement is changed by the recovery work. The hosting migration remains a prepared
-deployment until a paid host is approved, created and tested. See `NBA_HOSTING.md`.
+settlement is changed by the recovery work. Later on December 3, the operator chose
+Azure for Students with an enabled spending limit and no out-of-pocket charges.
+The subsequent live cloud cutover is documented in `AZURE_FREE_HOSTING.md` and
+`NBA_HOSTING.md`; the local NBA service is now disabled to prevent duplicate
+independent capture. No paid-host approval is implied by this earlier report.
 
 ## Local service controls
 
@@ -64,6 +67,8 @@ local run directory. To stop automatic restart before cloud cutover:
 launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.polyflow.paper.nba.plist
 ```
 
-Use `launchctl bootstrap` with the same arguments to restore local tracking. Stop
+After cloud cutover, do not restore local capture without stopping cloud capture
+and synchronizing its newer journal first. `launchctl enable` is also needed to
+reverse the persistent disable of `com.polyflow.paper.nba`. Stop
 the API separately with its matching plist when no longer needed. Keep both plists
 and data until the remote journal, live quotes and recovery tests are verified.

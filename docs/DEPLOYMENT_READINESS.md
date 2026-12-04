@@ -22,7 +22,15 @@ For a remote operator, place the entire service behind an authenticated HTTPS re
 
 ## Deployment limitations
 
-The local preview and local collectors stop if this laptop powers off. A Compose file is not proof of a running remote deployment. No new remote deployment or live trading is authorized or launched by this change. The CI configuration includes Compose validation and a container build/smoke test; check the actual revision’s check run before claiming CI passed. An isolated local production-mode Compose smoke passed PostgreSQL/Redis readiness, migrations, authenticated setup, denied anonymous portfolio access and fresh public market ingestion on 2026-12-02. Remote host deployment, backup restoration and public TLS remain unverified.
+The local preview and local general market recorder stop if this laptop powers off.
+The NBA collector moved to a private Azure for Students VM on December 3; its
+capture and settlement jobs continue independently. See `AZURE_FREE_HOSTING.md`
+for spending protection, journal migration, private access and verified backup
+restoration. Public TLS, customer accounts and wallet execution remain unfinished.
+The CI configuration includes Compose validation and a container build/smoke test;
+check the actual revision's run before claiming CI passed. An isolated production
+Compose smoke passed PostgreSQL/Redis readiness, migrations, authenticated setup,
+denied anonymous portfolio access and public market ingestion on December 2.
 
 Sites hosting is not a direct fit: the current application is Python/FastAPI with a persistent worker and PostgreSQL; Sites supports static output or a JavaScript Cloudflare Worker. Keep the existing container architecture unless deliberately migrating it.
 
@@ -57,6 +65,8 @@ source limitations and exact reproduction procedure.
 
 See `NBA_RECORDING_RECOVERY_2026-12-03.md` and `NBA_HOSTING.md` for the isolated NBA
 supervisor, checksummed journal migration, private Docker profile and hosting setup.
-Local recovery is installed; a remote server still requires account access and
-resource approval. The user requested hosting assistance; no paid resource or
-public endpoint has been created yet.
+Local recovery was installed first. The later student-host cutover transferred
+67 journal records exactly and disabled the local NBA supervisor. No payment card,
+pay-as-you-go upgrade or public app endpoint was added. Only the NBA services are
+enabled on the small cloud host; the high-volume market worker and model fitting
+remain separate.
