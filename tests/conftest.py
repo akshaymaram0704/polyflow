@@ -17,6 +17,7 @@ os.environ.update(
     # Point Redis at a closed port so the cache cleanly falls back to in-memory.
     POLYFLOW_REDIS_URL="redis://127.0.0.1:1/0",
     POLYFLOW_LOG_LEVEL="WARNING",
+    POLYFLOW_OPERATOR_TOKEN="test-only-operator",
 )
 
 import pytest  # noqa: E402
@@ -55,5 +56,9 @@ async def client() -> AsyncClient:
     from app.main import app
 
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+        headers={"Authorization": "Bearer test-only-operator"},
+    ) as ac:
         yield ac

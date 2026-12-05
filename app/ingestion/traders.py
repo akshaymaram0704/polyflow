@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clients.polymarket import get_client
@@ -20,6 +20,15 @@ from app.db.models import Market, Trade, Trader, TraderPosition
 from app.logging import get_logger
 
 log = get_logger(__name__)
+
+
+class PartialDiscoveryError(RuntimeError):
+    def __init__(self, failures, total, synced):
+        self.failures, self.total, self.synced = failures, total, synced
+        super().__init__(
+            f"Public position sync failed for {failures}/{total} wallets; "
+            f"{synced} successful snapshots retained"
+        )
 
 
 async def _discover_wallets(session: AsyncSession, top_markets: int) -> list[str]:
@@ -72,7 +81,7 @@ async def sync_traders(session: AsyncSession, top_markets: int = 150) -> int:
     sem = asyncio.Semaphore(min(settings.http_concurrency, 5))
     failures = 0
 
-    async def _fetch(wallet: str) -> tuple[str, list[dict]]:
+    async def _fetch(wallet: str) -> tuple[str, list[dict] | None]:
         nonlocal failures
         async with sem:
             try:
@@ -81,40 +90,50 @@ async def sync_traders(session: AsyncSession, top_markets: int = 150) -> int:
                 return wallet, positions
             except Exception:  # noqa: BLE001 - skip a wallet, never crash the batch
                 failures += 1
-                return wallet, []
+                return wallet, None
 
     results = await asyncio.gather(*(_fetch(w) for w in wallets))
     if failures:
         log.warning(
             "sync_traders: %d/%d position fetches failed (likely rate limits) — "
             "lower POLYFLOW_TOP_TRADERS or POLYFLOW_HTTP_CONCURRENCY if persistent",
-            failures, len(wallets),
+            failures,
+            len(wallets),
         )
 
     now = utcnow()
     synced = 0
+    valid_markets = set((await session.execute(select(Market.condition_id))).scalars())
     for wallet, positions in results:
-        if not positions:
+        if positions is None:
             continue
         trader = await session.get(Trader, wallet)
         if trader is None:
             trader = Trader(proxy_wallet=wallet, first_seen=now)
             session.add(trader)
         trader.last_seen = now
-        trader.username = positions[0].get("username") or trader.username
-        trader.total_pnl = sum(p.get("cash_pnl", 0.0) for p in positions)
+        trader.username = (positions[0].get("username") if positions else None) or trader.username
+        trader.total_pnl = sum(
+            p.get("cash_pnl", 0.0) + p.get("realized_pnl", 0.0) for p in positions
+        )
         trader.total_volume = sum(p.get("initial_value", 0.0) for p in positions)
         trader.position_count = len(positions)
 
         # Replace the position snapshot for this trader.
         await session.execute(delete(TraderPosition).where(TraderPosition.proxy_wallet == wallet))
+        await session.flush()  # parent must exist before inserting positions
+        seen_assets = set()
+        position_rows = []
         for p in positions:
-            if not p.get("asset"):
+            if not p.get("asset") or p["asset"] in seen_assets:
                 continue
-            session.add(
-                TraderPosition(
+            seen_assets.add(p["asset"])
+            position_rows.append(
+                dict(
                     proxy_wallet=wallet,
-                    condition_id=p.get("condition_id"),
+                    condition_id=p.get("condition_id")
+                    if p.get("condition_id") in valid_markets
+                    else None,
                     asset=p["asset"],
                     outcome=p.get("outcome"),
                     size=p.get("size", 0.0),
@@ -129,11 +148,14 @@ async def sync_traders(session: AsyncSession, top_markets: int = 150) -> int:
                     fetched_at=now,
                 )
             )
+        if position_rows:
+            await session.execute(insert(TraderPosition), position_rows)
         synced += 1
-        # Commit in batches to keep transactions bounded.
-        if synced % 100 == 0:
-            await session.commit()
+        # One wallet per transaction: research must not monopolize SQLite's writer lock.
+        await session.commit()
 
     await session.commit()
     log.info("sync_traders: synced %d traders (from %d candidates)", synced, len(wallets))
+    if failures:
+        raise PartialDiscoveryError(failures, len(wallets), synced)
     return synced

@@ -1,256 +1,143 @@
-# PolyFlow
+# PolyFlow — live sports markets and paper research
 
-**Automated trading-intelligence pipeline for [Polymarket](https://polymarket.com).**
+PolyFlow streams public Polymarket books, verifies executable quotes and lets an operator preview, submit and close simulated trades. **Find markets → review paper trade → Portfolio → Activity** is the main workflow. Research keeps NBA game-outcome experiments separate from short-term price forecasts. Neither model currently supplies validated picks or real-money orders.
 
-PolyFlow ingests on-chain prediction-market activity, ranks traders with a
-quantitative scoring model, and surfaces high-confidence, consensus-driven trade
-recommendations over a fast async API with sub-second price streaming.
+The local app is a single-operator paper service. Wallet connection, public multiuser accounts and a demonstrated trading edge are unfinished. See [current results](docs/CONTINUITY_AND_NBA_RESULTS_2026-12-02.md), [NBA protocol](docs/NBA_OUTCOME_PROTOCOL.md) and [deployment status](docs/DEPLOYMENT_READINESS.md). Earlier [alpha](docs/ALPHA_ENGINE_REPORT.md) and [copy](docs/COPY_PRODUCT_REPORT.md) reports describe retained infrastructure.
 
-- **Ingestion pipeline** across 500+ active prediction markets (markets, trades, positions).
-- **Quantitative trader ranking** on *profitability*, *historical consistency*,
-  *position sizing*, and *risk-adjusted performance*.
-- **Recommendation engine** aggregating top traders into score-weighted directional consensus.
-- **Async backend**: FastAPI + PostgreSQL + Redis + Docker, with a live WebSocket price feed.
-- **Dashboard UI** — a zero-build web view of markets, the leaderboard and live recommendations.
-- **Backtesting** — measures the engine's historical hit-rate / ROI vs a crowd baseline.
-- **Trading module** — optional, opt-in order execution (paper by default; live is gated).
-
-All Polymarket **data** used is read-only and public — **no API key required**. A key
-(a Polygon wallet) is only needed for the optional *live* trading module.
-
----
-
-## Architecture
-
-```
-                Polymarket public APIs (no key)
-      Gamma  /  Data API  /  CLOB REST  /  CLOB WebSocket
-                          │
-        ┌─────────────────┴──────────────────┐
-        │  Worker (APScheduler + WS streamer) │
-        │   sync_markets → sync_trades →      │
-        │   sync_traders → run_scoring        │
-        └───────┬───────────────────┬─────────┘
-                │ persist           │ live prices
-          ┌─────▼─────┐        ┌────▼────┐
-          │ PostgreSQL │        │  Redis  │  (cache + pub/sub)
-          └─────┬─────┘        └────┬────┘
-                │                   │
-             ┌──▼───────────────────▼──┐
-             │  FastAPI  (REST + WS)    │
-             │  /markets /traders       │
-             │  /recommendations        │
-             │  /ws/prices              │
-             └──────────────────────────┘
-```
-
-Everything runs **offline too**: a fixtures mode generates a deterministic
-synthetic universe (520 markets, 1,200 traders) so the full pipeline, scoring,
-API and streaming work with no network and no database server.
-
-### Layout
-
-| Path | Purpose |
-|------|---------|
-| `app/clients/` | Polymarket client (`polymarket.py`), WS streamer (`websocket.py`), offline `fixtures.py` |
-| `app/ingestion/` | `markets.py`, `trades.py`, `traders.py` ingestion jobs |
-| `app/scoring/ranking.py` | The quant ranking + recommendation engine (pure, unit-tested) |
-| `app/backtesting/` | `scenario.py` (resolved-market scenario) + `engine.py` (hit-rate/ROI/Brier) |
-| `app/trading/` | `risk.py` (pure order sizing), `executor.py` (paper/live), `client.py` (CLOB) |
-| `app/web/static/` | Dashboard UI (`index.html`, `app.js`, `styles.css`) |
-| `app/api/routes/` | `health`, `markets`, `traders`, `recommendations`, `backtest`, `trading`, `stream` (WS) |
-| `app/worker/` | `pipeline.py` (orchestration), `scheduler.py` (APScheduler), `run.py` (entrypoint) |
-| `app/db/` | SQLAlchemy async models + session |
-| `alembic/` | Database migrations |
-| `.github/workflows/ci.yml` | CI: ruff lint + format, pytest (3.11–3.13), Docker build |
-
----
-
-## Quick start
-
-### Option A — Offline demo (no Docker, no network)
-
-Runs against synthetic fixtures on SQLite + in-memory cache. One process does it all.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1        # macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"
-
-# Configure for a single-process offline demo
-$env:POLYFLOW_USE_FIXTURES = "true"
-$env:POLYFLOW_DATABASE_URL = "sqlite+aiosqlite:///./polyflow.db"
-$env:POLYFLOW_RUN_WORKER_IN_API = "true"
-
-uvicorn app.main:app --reload
-```
-
-Then open the **dashboard at http://localhost:8000/** (API docs at `/docs`). On
-startup the pipeline seeds the DB and the price streamer begins ticking. Try:
-
-```
-GET  /markets?limit=10&sort=volume
-GET  /traders/leaderboard?limit=20
-GET  /recommendations?min_confidence=0.7
-GET  /backtest?min_confidence=0.6            # hit-rate / ROI vs crowd baseline
-WS   /ws/prices                              # streams live price ticks
-```
-
-You can also run the pipeline once from the CLI:
-
-```powershell
-python -m app.worker.run --once
-```
-
-### Option B — Full stack with Docker (live or fixtures)
+## Run locally
 
 ```bash
-cp .env.example .env
-# For LIVE data, set POLYFLOW_USE_FIXTURES=false in .env (needs unrestricted network)
-docker compose up --build
+cd /path/to/polyflow
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev,research]'
+bash run.sh
 ```
 
-This starts `postgres`, `redis`, `api` (runs migrations then serves on :8000), and
-`worker` (scheduler + WebSocket streamer). API docs at http://localhost:8000/docs.
+Open **http://127.0.0.1:8000/**. Keep that terminal running. Ctrl+C stops it.
+For an existing prepared checkout, only `cd ...` and `bash run.sh` are needed.
+Use `POLYFLOW_PORT=8001 bash run.sh` if port 8000 is already occupied.
 
-> **Note on networks:** the live Polymarket endpoints must be reachable from wherever
-> you run PolyFlow. Corporate proxies often block them — use fixtures mode there.
+The launcher uses `polyflow_live.db`, sports markets, the in-process worker,
+and 5-second wallet polling. No Polymarket private key is needed for public data
+or paper fills. SQLite tables are added at startup; existing cash/positions persist.
+History starts immediately, prioritizing unsynchronized wallets in batches of 30.
+A new database first discovers candidates; upstream latency can take several minutes.
 
----
+1. **Find markets:** search teams or outcomes, check current buy/sell prices, spread, fees and quote age. The default 12–65¢ range excludes near-certain favorites; it does not prove an edge.
+2. **Review paper trade:** initialize a simulated balance if needed, enter a budget and preview a fresh quote. Confirm explicitly to record a paper fill. No wallet or deposit is needed.
+3. **Portfolio:** inspect shares, fees and profit/loss; use Preview close to sell a paper position at an independently refreshed bid.
+4. **Activity:** see fills, rejected orders and their recorded reasons. Skips are separate from available market quotes.
+5. **Research:** inspect model comparisons, real data coverage and freshness. Trader research and legacy configuration links are available here.
+6. **Settings:** set risk limits, inspect connections and manage operator access. Pause all blocks paper entries and exits; resume explicitly in Settings.
 
-## The ranking algorithm
+Stopping a trader does not liquidate its positions; configured leader exits remain
+tracked. Stopped inventory still reserves capital. Global/individual pause blocks
+both entries and exits. Neither control silently fabricates a liquidation.
 
-For each trader we snapshot their open positions (size, entry/current price, PnL)
-and compute raw metrics, then normalize each across the whole cohort with a robust
-**fractional percentile rank** (outlier-insensitive, deterministic). Four
-interpretable sub-scores in `[0, 1]` are blended into a `composite`:
+## Configuration and access
 
-| Sub-score | What it measures | Built from |
-|-----------|------------------|-----------|
-| **Profitability** | Absolute + relative returns | ROI and total PnL (percentile-ranked) |
-| **Consistency** | Repeatable, low-variance edge | Win rate + Sharpe-like ratio + track-record depth |
-| **Sizing** | Sizing discipline & conviction | Size-weighted vs equal-weight return edge + diversification (1 − Herfindahl) |
-| **Risk-adjusted** | Return per unit of downside | Sortino-like ratio + drawdown penalty |
+`.env.example` documents deployment settings. `run.sh` supplies local defaults;
+Docker uses a separate worker; see `compose.production.yml`. Wallet copying is optional for manual paper trades.
+For remote access set a strong `POLYFLOW_OPERATOR_TOKEN` on the server, then use
+Settings → Connect. The UI holds this token only in memory. Local development paper access
+requires localhost client/Host and same-origin requests and is disabled in production. This is a single-operator
+application, not multiuser account isolation.
 
-```
-composite = w_prof·profitability + w_cons·consistency
-          + w_size·sizing       + w_risk·risk_adjusted
-```
+The supported account API is `/product/*`. Legacy synthetic recommendation,
+backtest, execution, and alternate portfolio-creation routes are only mounted in
+explicit fixture mode; their retained code is for regression tests.
 
-Weights are configurable (`POLYFLOW_W_*`, default 0.35 / 0.25 / 0.15 / 0.25).
+Use a distinct synthetic database for offline engineering demos:
 
-**Recommendations:** for every market, the positions of the top-ranked traders are
-aggregated per outcome, weighted by trader score × capital. The outcome with the
-most score-weighted capital wins, with a **confidence** that blends directional
-*agreement*, supporters' average *skill score*, and consensus *size*. Only
-recommendations at/above `POLYFLOW_MIN_CONFIDENCE` are surfaced. Each carries a
-rationale listing the contributing traders and their weights.
-
-The math lives in `app/scoring/ranking.py` as pure functions
-(`compute_metrics`, `score_cohort`, `build_recommendations`) and is unit-tested in
-`tests/test_ranking.py`.
-
----
-
-## Backtesting
-
-Does the ranking actually pick winners? `GET /backtest` (or
-`app/backtesting/engine.py`) evaluates it on a resolved-market scenario with a
-clean **train/test split** — traders are ranked on their *past* resolved book,
-then the top traders' consensus on a *disjoint* set of markets is graded against
-the true outcomes. It reports hit-rate, ROI, Brier score, a per-confidence-bucket
-calibration, and the **edge over a "follow the crowd favorite" baseline**.
-
-On the bundled synthetic scenario the engine lands around **~80% hit-rate vs the
-crowd's ~60%** with well-calibrated confidence buckets — i.e. higher-confidence
-recommendations resolve correctly more often. (These reuse the *production*
-scoring functions, so the backtest measures the real algorithm.)
-
-## Trading (optional, opt-in)
-
-PolyFlow can act on its own recommendations. **Disabled by default**, and even
-when enabled it runs in **paper mode** (records intended `Order` rows without
-sending anything) unless you explicitly configure live mode with a Polygon wallet.
-
-- `GET /trading/status` — current mode + risk limits (never returns secrets).
-- `POST /trading/execute` — evaluate active recs and place orders (paper/live).
-- `GET /trading/orders` — order history.
-- `GET /trading/pnl` — portfolio PnL: realized (settled) + unrealized (mark-to-market).
-- `POST /trading/settle` — grade open orders against markets that have since resolved.
-
-**PnL loop:** open paper orders are marked-to-market at the current outcome price;
-once a market resolves, `settle` locks in realized PnL (winning shares pay \$1,
-losing shares \$0). This closes the loop with the backtester — the backtest
-estimates edge on historical resolutions, while the PnL tracker measures the live
-paper book forward. The math is in `app/trading/pnl.py` (unit-tested).
-
-Risk limits (`app/trading/risk.py`, pure + unit-tested) enforce per-order,
-per-day and max-open-position caps and de-dupe already-held assets *before*
-anything is recorded or sent. Live execution additionally requires
-`pip install '.[trading]'` (`py-clob-client`) and a private key. **Trade at your
-own risk — start in paper mode.**
-
----
-
-## API reference (summary)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/` | Dashboard UI (redirect) · `/docs` for OpenAPI |
-| GET | `/health`, `/health/ready` | Liveness / readiness (DB + cache) |
-| GET | `/markets` | List markets (filter by category/active, sort by volume/liquidity) |
-| GET | `/markets/{condition_id}` | Single market |
-| GET | `/markets/{condition_id}/price` | Latest price per outcome token (cache-first) |
-| GET | `/traders/leaderboard` | Ranked traders with sub-scores + PnL |
-| GET | `/traders/{wallet}` | Trader detail: score + top positions |
-| GET | `/recommendations` | High-confidence recommendations (filterable) |
-| GET | `/backtest` | Backtest metrics (hit-rate, ROI, Brier, crowd edge) |
-| GET | `/trading/status` | Trading config + risk limits |
-| POST | `/trading/execute` | Execute recommendations (paper unless configured live) |
-| GET | `/trading/orders` | Paper/live order history |
-| GET | `/trading/pnl` | Portfolio PnL (realized + unrealized) |
-| POST | `/trading/settle` | Settle orders on resolved markets |
-| WS  | `/ws/prices` | Live price stream; send `{"assets": [...]}` to filter |
-
-Interactive OpenAPI docs at `/docs`.
-
----
-
-## Configuration
-
-All settings are environment variables prefixed `POLYFLOW_` (see `.env.example`).
-Highlights:
-
-| Var | Default | Meaning |
-|-----|---------|---------|
-| `POLYFLOW_USE_FIXTURES` | `true` | Serve synthetic data instead of the live API |
-| `POLYFLOW_RUN_WORKER_IN_API` | `false` | Run pipeline + streamer inside the API process |
-| `POLYFLOW_DATABASE_URL` | sqlite | `postgresql+asyncpg://…` in docker |
-| `POLYFLOW_REDIS_URL` | localhost | Redis connection (falls back to in-memory cache) |
-| `POLYFLOW_MARKET_LIMIT` | `500` | Active markets to track |
-| `POLYFLOW_TOP_TRADERS` | `1000` | Traders to score |
-| `POLYFLOW_MIN_CONFIDENCE` | `0.6` | Recommendation confidence floor |
-| `POLYFLOW_W_*` | see above | Ranking weights |
-| `POLYFLOW_TRADING_ENABLED` | `false` | Master switch for order execution |
-| `POLYFLOW_TRADING_MODE` | `paper` | `paper` (record only) or `live` (sends orders) |
-| `POLYFLOW_TRADING_MAX_ORDER_USD` | `50` | Per-order size cap |
-| `POLYFLOW_TRADING_MAX_DAILY_USD` | `500` | Daily spend cap |
-| `POLYFLOW_POLYGON_PRIVATE_KEY` | – | Live-only wallet key (never commit) |
-
----
-
-## Tests & tooling
-
-```powershell
-pytest            # ranking math, client parsing, API smoke tests
-ruff check .      # lint
-ruff format .     # format
+```bash
+bash run.sh offline # defaults to polyflow_demo.db; paper polling is disabled
 ```
 
-The test suite runs fully offline (fixtures + SQLite + in-memory cache).
+Never combine synthetic evidence and public observations. Data source checks
+reject incompatible ingestion. Back up any existing database before migration.
+PostgreSQL deployments use `alembic upgrade head`; migration `f834277765c1` adds
+the alpha tape, samples, labels, decisions, models and order observations without
+dropping or replacing existing ledgers.
+The product adopts the existing canonical server account, not local-storage P&L.
+For an old SQLite database already created by `create_all`, validate the schema
+before stamping an Alembic revision; do not blindly rerun create-table migrations.
 
----
+## Research and verification
 
-## License
+```bash
+pytest -q
+node --test tests/frontend/api.test.cjs
+node --check app/web/static/app.js
+ruff check .
+ruff format --check .
+python -m research.copy_validation --database polyflow_live.db --output research/results/local-copy
+python -m research.follower_model --input forward-roundtrips.jsonl --output model.json
+python -m research.alpha --database polyflow_live.db --output research/results/alpha-local
+POLYFLOW_DATABASE_URL=sqlite+aiosqlite:///./polyflow_live.db python -m research.register_alpha research/results/alpha-local/evaluation.json
+python -m research.archive_alpha --database polyflow_live.db --output research/data/capture.jsonl.gz
+```
 
-MIT
+For a bounded sports price experiment, use a **new** state and output directory:
+
+```bash
+python -m research.record_sports --state research/data/sports-session --minutes 20 --markets 20
+python -m research.price_training --database research/data/sports-session/tape.db --out research/results/sports-session
+```
+
+The recorder uses an isolated database with orders disabled. Its receipt reports
+`completed` only after queued writes finish; persistence errors fail the run.
+The fixed selection and recorder source hashes are saved in `universe.json`.
+See [the price pilot protocol](docs/PRICE_PILOT_PROTOCOL.md) for the unchanged
+chronological split, label freshness rules, baselines and promotion restrictions.
+Use a new output directory for a new experiment; frozen results cannot be retuned.
+
+Research shows the stored tape's dates, recorder state and measurement window.
+`HISTORICAL DATA` means no book sample arrived in the last 30 seconds; it does not
+erase earlier model results. Market activity compares prices within each outcome.
+New model reports show sample exclusions and nonzero moves in every split.
+Trade-anchored markouts are separate from the pilot's book-to-book examples, so
+an empty markout table does not imply that the price dataset is empty.
+
+The copy replay invokes the production decision, risk, fill and accounting engine
+at 1/5/15/30/60-second delays. Missing contemporaneous selection, known quotes, fees,
+or completed outcomes prevents an aggregate-return claim. Current history is never
+backdated. The fitted ridge artifact remains disabled pending prospective review.
+Training requires actual matched follower outcomes, at least 160 distinct markets,
+chronological splits, label-horizon purges and separate test/walk-forward reports.
+
+Historical price charts use CLOB price history, not random motion or reconstructed
+leader returns. A closed-position P&L curve is labelled accordingly; it cannot
+establish the leader's account equity, drawdown or Sharpe ratio. The Quant Score
+is a conservative, unvalidated evidence index. Copyability currently measures
+observed paper fill reliability, not remaining alpha.
+
+Known limitations include partial upstream discovery/history coverage, variable
+publication/polling latency, sparse matched outcomes, unresolved cross-market
+return correlation and unavailable live submission/unknown-order reconciliation.
+All are documented in the reports; unavailable financial metrics stay null.
+
+The recorder targets 20 markets / approximately 40 tokens, prioritizing owned and
+recently tracked markets, then liquidity. It preserves raw full books/deltas/trades,
+plus activity-driven samples at most once per second per asset. Samples retain the
+top 20 levels per side and full visible-depth aggregates. Source, receipt and storage
+times differ. Snapshot source age is not purely network latency. Reconnects reset
+book continuity; missing labels and uncertain maker fills remain explicitly missing.
+
+The SQLite capture exporter streams one consistent snapshot to gzip without deleting
+data. Review disk use before increasing coverage; large deployments need partitioned
+storage/retention and one recorder owner. Do not run two schedulers on the same DB.
+Research artifacts stay disabled when registered. No automatic daily retraining or
+live-model promotion occurs. Run `POLYFLOW_ALPHA_ROUTER_OWNS_ENTRIES=false` only for
+an explicitly isolated legacy-copy experiment with its own database.
+
+### NBA current-season research
+
+Open `/dashboard#/nba` for current-season model probabilities, exact NBA moneyline
+matches, after-fee executable comparisons, injury context and the forward-test
+journal. Enable the collector with `POLYFLOW_NBA_ENABLED=true` in the worker
+(or the API when `POLYFLOW_RUN_WORKER_IN_API=true`). See
+[measured results and current limitations](docs/NBA_CURRENT_RESULTS_2026-12-02.md).
+The challenger is unvalidated against market returns; confirmed lineups and
+learned player-impact adjustments remain missing. No recommendations or automatic
+trades are enabled by the collection flag.

@@ -1,0 +1,59 @@
+name: Real-data overnight pilot
+on:
+  push:
+    branches: [codex/overnight-ranking-2026-11-30]
+    paths: [.github/pilot-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: polyflow-overnight-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POLYFLOW_USE_FIXTURES: 'false'
+      POLYFLOW_RUN_WORKER_IN_API: 'false'
+      POLYFLOW_COPY_ENABLED: 'false'
+      POLYFLOW_ALPHA_PAPER_EXECUTE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e '.[dev,research]'
+      - name: Capture real data, train operational pilot, smoke app
+        run: python -m research.overnight pilot --state overnight-state --wallets 20 --pages 2
+        timeout-minutes: 15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-checkpoint
+          path: overnight-state/
+          if-no-files-found: error
+          retention-days: 3
+  resume:
+    needs: pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e '.[dev,research]'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-checkpoint
+          path: overnight-state/
+      - name: Verify checkpoint in a fresh hosted runner and process
+        run: python -m research.overnight resume --state overnight-state
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-resume-proof
+          path: overnight-state/
+          retention-days: 3

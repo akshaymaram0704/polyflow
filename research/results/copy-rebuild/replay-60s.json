@@ -1,0 +1,70 @@
+{
+  "latency_seconds": 60,
+  "engine": "app.copying.service.execute_signal",
+  "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+  "strategy": "top5_quant_at_event_time",
+  "net_return": null,
+  "decisions": [
+    {
+      "id": "45f9f14d3292f7d6abb1cc8b6e0b4c861a9cda4cad9796f08647db7313f31243",
+      "at": "2026-09-09T02:54:16+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044993279999995,
+      "capacity_usd": 3755.9241720000005,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "a59d064c98aaf1dcdd2e1d850332936601937484057a2aed1b3a73ec114c7419",
+      "at": "2026-09-09T03:09:24+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.590867,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "ff9a65e1421a1d7edb78c0f3637500fb9af2d349bec097d01fd48bd335cd330c",
+      "at": "2026-09-09T03:10:24+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.590867,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "ce0a2c2d0555cf40b56cceda4b7949640931b7974a0b0f55693eb3bd7caaaa06",
+      "at": "2026-09-09T03:19:21+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044996419999994,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "fae4e72030cdc705ae61739ee6d6bb4a0a120e872364d3917ec9b72c695a1742",
+      "at": "2026-09-09T03:24:12+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    }
+  ],
+  "status": "INCOMPLETE COVERAGE",
+  "missing_selection": 4,
+  "missing_quote": 50,
+  "copied": 5,
+  "open_lots": 1,
+  "cash": 9875.00000088703
+}

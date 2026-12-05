@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -24,6 +25,16 @@ else:
     _engine_kwargs.update(pool_size=10, max_overflow=20, pool_pre_ping=True)
 
 engine = create_async_engine(settings.database_url, **_engine_kwargs)
+
+if settings.is_sqlite:
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _sqlite_constraints(connection, _):
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=10000")
+        cursor.close()
+
 
 SessionLocal = async_sessionmaker(
     bind=engine,

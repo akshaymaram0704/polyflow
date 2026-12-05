@@ -12,6 +12,17 @@ concurrency:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: polyflow
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: polyflow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U polyflow -d polyflow_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +40,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev,research]"
 
       - name: Ruff lint
         run: ruff check .
@@ -37,11 +48,28 @@ jobs:
       - name: Ruff format check
         run: ruff format --check .
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Browser API contract tests
+        run: node --test tests/frontend/api.test.cjs
+
+      - name: Migration round trip
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade ff72bf6eb51c
+          alembic upgrade head
+        env:
+          POLYFLOW_DATABASE_URL: sqlite+aiosqlite:///./migration-check.db
+
       - name: Run tests
         run: pytest -q
         env:
           # Tests run fully offline against fixtures + SQLite + in-memory cache.
           POLYFLOW_USE_FIXTURES: "true"
+          POLYFLOW_TEST_POSTGRES_URL: postgresql+asyncpg://polyflow:test-only-password@localhost:5432/polyflow_test
 
   docker-build:
     runs-on: ubuntu-latest
@@ -50,6 +78,15 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Validate production Compose
+        run: |
+          docker compose -f compose.production.yml config --quiet
+          docker compose -f compose.production.yml --profile nba config --quiet
+          bash -n tools/prepare_nba_host.sh tools/backup_nba_host.sh
+        env:
+          POLYFLOW_DB_PASSWORD: ci-validation-only
+          POLYFLOW_OPERATOR_TOKEN: ci-validation-only
 
       - name: Build image (no push)
         uses: docker/build-push-action@v6

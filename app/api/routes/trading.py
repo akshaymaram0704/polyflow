@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.auth import require_operator
 from app.config import settings
 from app.db.models import Order
 from app.db.session import get_session
@@ -18,16 +19,17 @@ from app.schemas.models import ExecuteResponse, OrderOut, PnlSummaryOut
 from app.trading.executor import execute_recommendations
 from app.trading.pnl import pnl_summary, settle_orders
 
-router = APIRouter(prefix="/trading", tags=["trading"])
+router = APIRouter(prefix="/trading", tags=["trading"], dependencies=[Depends(require_operator)])
 
 
 @router.get("/status")
 async def status() -> dict:
     """Current trading configuration (no secrets)."""
     return {
-        "enabled": settings.trading_enabled,
+        "enabled": False,
+        "live_execution_available": False,
         "mode": settings.trading_mode,
-        "has_credentials": bool(settings.polygon_private_key),
+        "copy_paper_enabled": settings.copy_enabled,
         "limits": {
             "min_confidence": settings.trading_min_confidence,
             "max_order_usd": settings.trading_max_order_usd,

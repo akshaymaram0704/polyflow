@@ -1,0 +1,51 @@
+{
+  "chosen": {
+    "c": 0.1,
+    "validation_log_loss": 0.6510796576453526
+  },
+  "coef": [
+    0.557519947942176,
+    0.41839304582372217,
+    0.07801124459948737
+  ],
+  "enabled": false,
+  "feature_sha256": "dffae7b54cedf9a61a7379e123c8d315cacad656bae645d6c132248a49282551",
+  "features": [
+    "elo_difference",
+    "recent_margin_difference",
+    "rest_difference"
+  ],
+  "frozen_at": "2026-12-02T20:38:39.700974+00:00",
+  "intercept": 0.2289670691115289,
+  "mean": [
+    0.0018680346136503727,
+    -0.00664749002176424,
+    0.007114721353778975
+  ],
+  "model_id": "92518025381c919993b87f005727e0368bee5a3fb6391b43effaffbd9b00a861",
+  "protocol_sha256": "a9965751cc50baf84f6c09f4c30eddd78bc589de7d30db936ec7d4e4898e3188",
+  "scale": [
+    0.21940203743343928,
+    1.1429541433742532,
+    0.1393451605204433
+  ],
+  "trainer_sha256": "221453ec62b750bcd3d499340416513bc6f3be7212771fa1f8a84787c27cb288",
+  "training_end": "2026-04-13T00:30:00+00:00",
+  "training_games": 2239,
+  "trials": [
+    {
+      "c": 0.1,
+      "validation_log_loss": 0.6510796576453526
+    },
+    {
+      "c": 1,
+      "validation_log_loss": 0.6537757538919144
+    },
+    {
+      "c": 10,
+      "validation_log_loss": 0.6540825066319421
+    }
+  ],
+  "validation_games": 638,
+  "version": "nba-paired-form-v1"
+}

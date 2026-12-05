@@ -8,8 +8,8 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # Install dependencies first (better layer caching).
-COPY pyproject.toml ./
-RUN pip install --upgrade pip && pip install .
+COPY pyproject.toml README.md ./
+RUN pip install --upgrade pip && pip install '.[nba]'
 
 # Copy the application.
 COPY app ./app
@@ -19,7 +19,8 @@ COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 
 # Run as a non-root user.
-RUN useradd --create-home --uid 10001 polyflow \
+RUN mkdir -p /app/research/data/nba \
+    && useradd --create-home --uid 10001 polyflow \
     && chown -R polyflow:polyflow /app
 USER polyflow
 

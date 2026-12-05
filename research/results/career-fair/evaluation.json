@@ -1,0 +1,279 @@
+{
+  "profitability": "INSUFFICIENT EVIDENCE",
+  "counts": {
+    "alpha_tape": 334180,
+    "alpha_samples": 14292,
+    "alpha_decisions": 3414,
+    "alpha_markouts": 35990,
+    "alpha_paper_orders": 1674
+  },
+  "eligible_labels": 204,
+  "missing": {
+    "missing_label_or_fee": 5625,
+    "missing_observed_minimum_order_size": 235,
+    "missing_delayed_entry_book": 425,
+    "missing_full_roundtrip_depth": 105
+  },
+  "models": {
+    "unknown:5": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 2,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Sports:30": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 3,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "unknown:30": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 2,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Sports:5": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 3,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Sports:300": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 4,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "unknown:300": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 3,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Tech:30": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 1,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Tech:300": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 1,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    },
+    "Politics:5": {
+      "status": "INSUFFICIENT DATA",
+      "eligible_markets": 1,
+      "train": null,
+      "validation": null,
+      "test": null,
+      "walk_forward": [],
+      "artifact": null,
+      "method": "chronological 60/20/20; one condition/example; label-horizon purge"
+    }
+  },
+  "fill_model": "UNTRAINED",
+  "adverse_selection": "UNTRAINED",
+  "strategies": {
+    "pure_copy": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "smart_money_filtered": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "smart_money_markout": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "arbitrage": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "fair_value": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "market_making": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    },
+    "combined_router": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "gross_return": null,
+      "net_return": null,
+      "volatility": null,
+      "drawdown": null,
+      "sharpe": null,
+      "sortino": null,
+      "turnover": null,
+      "fees": null,
+      "slippage": null,
+      "capital_utilization": null,
+      "trade_count": null,
+      "average_edge": null,
+      "realized_edge": null,
+      "worst_period": null,
+      "capacity": null,
+      "log_growth": null
+    }
+  },
+  "small_capital": {
+    "500": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "net_return": null
+    },
+    "1000": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "net_return": null
+    },
+    "2500": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "net_return": null
+    },
+    "5000": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "net_return": null
+    },
+    "10000": {
+      "status": "INSUFFICIENT COMPLETE PORTFOLIO COVERAGE",
+      "net_return": null
+    }
+  },
+  "risk_of_ruin": {
+    "status": "INSUFFICIENT INDEPENDENT REALIZED PORTFOLIO OUTCOMES",
+    "probability_10pct_drawdown": null,
+    "probability_20pct_drawdown": null,
+    "probability_30pct_drawdown": null,
+    "major_impairment": null
+  },
+  "interpretation": "Dependent paper scenarios are not completed portfolio trades.",
+  "source_commit": "5f5b956f483afd1fd5ed700f30beafd9ab22700a",
+  "source_working_tree_dirty": false,
+  "dataset_sha256": "a554c52d3e3427420a70eac44c91fb85a810da194f0f23d5b1c9b1e9edcd106e"
+}

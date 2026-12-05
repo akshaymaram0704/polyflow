@@ -16,10 +16,11 @@ The pure functions (``compute_metrics``, ``score_cohort``,
 
 from __future__ import annotations
 
+import math
 import statistics as stats
 from dataclasses import dataclass, field
 
-from sqlalchemy import delete, select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -47,11 +48,18 @@ def percentile_rank(values: list[float]) -> list[float]:
         return []
     if n == 1:
         return [0.5]
-    out: list[float] = []
-    for v in values:
-        less = sum(1 for x in values if x < v)
-        equal = sum(1 for x in values if x == v)
-        out.append((less + 0.5 * equal) / n)
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError("Percentile inputs must be finite")
+    ordered = sorted(range(n), key=lambda i: values[i])
+    out = [0.0] * n
+    start = 0
+    while start < n:
+        end = start + 1
+        while end < n and values[ordered[end]] == values[ordered[start]]:
+            end += 1
+        for index in ordered[start:end]:
+            out[index] = (start + 0.5 * (end - start)) / n
+        start = end
     return out
 
 
@@ -186,7 +194,7 @@ def score_cohort(
             )
         )
 
-    results.sort(key=lambda r: r.composite, reverse=True)
+    results.sort(key=lambda r: (-r.composite, r.wallet))
     for rank, r in enumerate(results, start=1):
         r.rank = rank
     return results
@@ -332,13 +340,17 @@ async def run_scoring(session: AsyncSession, window: str = "all") -> dict[str, i
     scores = score_cohort(positions_by_trader)
 
     now = utcnow()
+    existing = {
+        r.proxy_wallet: r
+        for r in (
+            await session.execute(select(TraderScore).where(TraderScore.window == window))
+        ).scalars()
+    }
+    for wallet, row in existing.items():
+        if wallet not in positions_by_trader:
+            await session.delete(row)
     for s in scores:
-        existing = await session.execute(
-            select(TraderScore).where(
-                TraderScore.proxy_wallet == s.wallet, TraderScore.window == window
-            )
-        )
-        row = existing.scalar_one_or_none()
+        row = existing.get(s.wallet)
         if row is None:
             row = TraderScore(proxy_wallet=s.wallet, window=window)
             session.add(row)
@@ -361,7 +373,9 @@ async def run_scoring(session: AsyncSession, window: str = "all") -> dict[str, i
     )
     # Keep only markets we actually track (FK safety), then replace active recs.
     valid = {row[0] for row in (await session.execute(select(Market.condition_id))).all()}
-    await session.execute(delete(Recommendation).where(Recommendation.status == "active"))
+    await session.execute(
+        update(Recommendation).where(Recommendation.status == "active").values(status="superseded")
+    )
     kept = 0
     for c in recs:
         if c.condition_id not in valid:

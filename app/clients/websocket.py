@@ -6,7 +6,7 @@ of outcome token ids, and on each ``price_change`` / ``book`` message writes the
 latest price to the cache (``price:{token_id}``) and publishes it on the
 ``polyflow:prices`` channel for the API's ``/ws/prices`` fan-out.
 
-Fixtures mode has no live socket, so it simulates a seeded random-walk tick loop
+Fixtures mode has no live socket, so it repeats explicitly synthetic fixture quotes
 over the fixture universe — same cache/publish side effects, so the streaming API
 behaves identically offline.
 """
@@ -16,7 +16,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-import random
+import math
 import time
 
 from app.cache.redis import PRICE_CHANNEL, Cache, get_cache, price_key
@@ -38,6 +38,8 @@ class PriceStreamer:
             self._assets = [str(t) for t in token_ids if t]
 
     async def _emit(self, token_id: str, price: float) -> None:
+        if not math.isfinite(price) or not 0 <= price <= 1:
+            return
         cache = self._cache or await get_cache()
         payload = {"token_id": token_id, "price": round(float(price), 4), "ts": time.time()}
         await cache.set(price_key(token_id), payload, ttl=300)
@@ -57,14 +59,10 @@ class PriceStreamer:
         prices = dict(_universe().token_to_price)
         if not self._assets:
             self._assets = list(prices)[:200]
-        rng = random.Random(7)
         log.info("PriceStreamer: fixtures tick loop over %d tokens", len(self._assets))
         while not stop.is_set():
             for tok in self._assets:
                 base = prices.get(tok, 0.5)
-                drift = rng.gauss(0, 0.01)
-                base = min(0.99, max(0.01, base + drift))
-                prices[tok] = base
                 await self._emit(tok, base)
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(stop.wait(), timeout=1.0)
@@ -98,8 +96,11 @@ class PriceStreamer:
                 # Lenient keepalive: heavy scoring can briefly block the loop, so
                 # give pongs plenty of slack to avoid needless 1011 reconnects.
                 async with websockets.connect(
-                    self.cfg.ws_url, ping_interval=30, ping_timeout=90,
-                    ssl=ssl_ctx, max_size=32 * 1024 * 1024,
+                    self.cfg.ws_url,
+                    ping_interval=30,
+                    ping_timeout=90,
+                    ssl=ssl_ctx,
+                    max_size=32 * 1024 * 1024,
                 ) as ws:
                     await ws.send(json.dumps({"assets_ids": self._assets, "type": "market"}))
                     log.info("PriceStreamer: subscribed to %d assets (live)", len(self._assets))
@@ -123,6 +124,16 @@ class PriceStreamer:
         for ev in events:
             if not isinstance(ev, dict):
                 continue
+            for change in ev.get("price_changes", []):
+                if isinstance(change, dict) and change.get("asset_id"):
+                    bid, ask = change.get("best_bid"), change.get("best_ask")
+                    with contextlib.suppress(ValueError, TypeError):
+                        value = (
+                            (float(bid) + float(ask)) / 2
+                            if bid is not None and ask is not None
+                            else float(change["price"])
+                        )
+                        await self._emit(str(change["asset_id"]), value)
             token = ev.get("asset_id") or ev.get("asset")
             price = ev.get("price")
             # `book` messages carry bids/asks — derive a midpoint.

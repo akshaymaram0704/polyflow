@@ -86,7 +86,7 @@ def build_scenario(
             "cur_price": payoff,  # resolved: token worth 1 or 0
             "initial_value": size * entry,
             "current_value": size * payoff,
-            "cash_pnl": size * (payoff - entry),
+            "cash_pnl": 0.0,
             "percent_pnl": pct,
             "realized_pnl": size * (payoff - entry),
         }

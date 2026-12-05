@@ -11,12 +11,10 @@ import asyncio
 import signal
 import sys
 
-from app.clients.websocket import PriceStreamer
 from app.config import settings
 from app.db.session import init_db
 from app.logging import configure_logging, get_logger
 from app.worker import pipeline
-from app.worker.scheduler import build_scheduler
 
 log = get_logger(__name__)
 
@@ -34,23 +32,13 @@ async def _run_forever() -> None:
 
     stop = asyncio.Event()
 
-    # Seed data + tracked tokens before starting timers/stream.
-    await pipeline.run_full_cycle()
+    from types import SimpleNamespace
 
-    streamer = PriceStreamer()
-    await streamer.set_assets(pipeline.tracked_tokens())
-    streamer_task = asyncio.create_task(streamer.run(stop))
+    from app.main import _start_in_process_worker
 
-    scheduler = build_scheduler()
-    # Refresh the streamer's asset set whenever markets are re-synced.
-    scheduler.add_job(
-        lambda: asyncio.create_task(streamer.set_assets(pipeline.tracked_tokens())),
-        "interval",
-        minutes=settings.sync_markets_minutes,
-        id="refresh_stream_assets",
-    )
-    scheduler.start()
-    log.info("Worker running: scheduler + price streamer active")
+    app = SimpleNamespace(state=SimpleNamespace())
+    tasks = await _start_in_process_worker(stop, app)
+    scheduler = app.state.scheduler
 
     # Graceful shutdown on SIGINT/SIGTERM (POSIX); on Windows rely on KeyboardInterrupt.
     loop = asyncio.get_running_loop()
@@ -62,17 +50,26 @@ async def _run_forever() -> None:
         except NotImplementedError:  # Windows
             pass
 
+    waiter = asyncio.create_task(stop.wait())
     try:
-        await stop.wait()
+        if settings.alpha_enabled and not settings.use_fixtures:
+            recorders = [t for t in tasks if t.get_name() == "market-recorder"]
+            done, _ = await asyncio.wait([waiter, *recorders], return_when=asyncio.FIRST_COMPLETED)
+            if waiter not in done:
+                for task in done:
+                    task.result()
+                raise RuntimeError("Market recorder stopped; restarting worker is required")
+        else:
+            await waiter
     finally:
+        waiter.cancel()
+        await asyncio.gather(waiter, return_exceptions=True)
         log.info("Shutting down worker...")
         scheduler.shutdown(wait=False)
         stop.set()
-        streamer_task.cancel()
-        try:
-            await streamer_task
-        except asyncio.CancelledError:
-            pass
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 def main() -> None:
