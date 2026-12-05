@@ -14,6 +14,11 @@ FEATURES = [
     "unknown_role_count",
 ]
 STATUSES = ("Out", "Doubtful", "Questionable", "Probable", "Available")
+NAME_MATCH_VERSION = "nba-names-v2-verified-aliases"
+# NBA profile /player/1642905/yang-hansen and official PDFs using "Yang, Hansen".
+# Explicit identity exceptions only: never reverse arbitrary unpunctuated names.
+_NAME_ALIASES = {"hansenyang": "yanghansen"}
+_VERIFIED_NAME_IDS = {"yanghansen": "1642905"}
 
 
 def name_key(name):
@@ -21,7 +26,8 @@ def name_key(name):
     if "," in name:
         last, first = name.split(",", 1)
         name = first + " " + last
-    return "".join(c for c in unicodedata.normalize("NFKD", name).lower() if c.isalnum())
+    key = "".join(c for c in unicodedata.normalize("NFKD", name).lower() if c.isalnum())
+    return _NAME_ALIASES.get(key, key)
 
 
 def role(history, cutoff):
@@ -115,17 +121,28 @@ def live_features(game, context, reports, roles, now):
     for pid, name in roles["names"].items():
         if name:
             names.setdefault(name_key(name), []).append(pid)
-    selected = {}
+    selected, matched_names = {}, {}
     for side in ("home", "away"):
         team = report["teams"].get(f"{day}:{matchup}:{game[side]}")
         if not team or team["status"] != "SUBMITTED":
             raise ValueError("Official injury reports are incomplete")
         selected[side] = []
+        matched_names[side] = []
         for p in team["players"]:
-            matches = names.get(name_key(p["name"]), [])
-            if len(matches) != 1:
+            key = name_key(p["name"])
+            matches = names.get(key, [])
+            if len(matches) != 1 or (
+                key in _VERIFIED_NAME_IDS and matches[0] != _VERIFIED_NAME_IDS[key]
+            ):
                 raise ValueError("Unmapped or ambiguous official player: " + p["name"])
             selected[side].append(dict(player_id=matches[0], status=p["status"]))
+            matched_names[side].append(
+                dict(
+                    reported_name=p["name"],
+                    role_name=roles["names"][matches[0]],
+                    player_id=matches[0],
+                )
+            )
     if any(t.get("lineup_conflicts") for t in context.get("teams", [])):
         raise ValueError("Projected/confirmed starters conflict with the fresh official report")
     return vector(selected, roles["histories"], cutoff), {
@@ -133,4 +150,6 @@ def live_features(game, context, reports, roles, now):
         "official_source": {k: v for k, v in report.items() if k != "teams"},
         "roles_generated_at": roles["generated_at"],
         "role_sources": roles["sources"],
+        "name_match_version": NAME_MATCH_VERSION,
+        "matched_player_names": matched_names,
     }

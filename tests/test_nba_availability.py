@@ -182,6 +182,67 @@ def test_live_uses_same_features_as_training_and_records_cutoff():
     assert name_key("Pippen Jr., Scotty") == name_key("Scotty Pippen Jr.")
 
 
+def yang_inputs():
+    report, roles = live_inputs()
+    report["teams"]["2026-12-02:MEM@DET:8"]["players"][0]["name"] = "Yang, Hansen"
+    roles["names"].pop("1")
+    roles["names"]["1642905"] = "Yang Hansen"
+    roles["histories"]["1642905"] = roles["histories"].pop("1")
+    return report, roles
+
+
+@pytest.mark.parametrize("role_name", ["Yang Hansen", "Hansen Yang"])
+def test_yang_official_alias_uses_verified_player_history(role_name):
+    report, roles = yang_inputs()
+    roles["names"]["1642905"] = role_name
+    result, inputs = live_features(GAME, context(), [report], roles, NOW)
+    assert result == pytest.approx([0.125, 0, 0, 0, 0.2, 0])
+    assert inputs["name_match_version"] == "nba-names-v2-verified-aliases"
+    assert inputs["matched_player_names"]["home"] == [
+        dict(reported_name="Yang, Hansen", role_name=role_name, player_id="1642905")
+    ]
+
+
+@pytest.mark.parametrize("problem", ["wrong_id", "collision", "duplicate_report"])
+def test_verified_alias_rejects_wrong_identity_and_duplicate_players(problem):
+    report, roles = yang_inputs()
+    if problem == "wrong_id":
+        roles["names"]["999"] = roles["names"].pop("1642905")
+    if problem == "collision":
+        roles["names"]["999"] = "Hansen Yang"
+    if problem == "duplicate_report":
+        report["teams"]["2026-12-02:MEM@DET:8"]["players"].append(
+            dict(name="Yang Hansen", status="Out")
+        )
+    with pytest.raises(ValueError, match="Unmapped or ambiguous|Duplicate player"):
+        live_features(GAME, context(), [report], roles, NOW)
+
+
+def test_unverified_names_are_not_reversed_or_fuzzy_matched():
+    report, roles = live_inputs()
+    roles["names"]["1"] = "One Player"
+    with pytest.raises(ValueError, match="Unmapped or ambiguous"):
+        live_features(GAME, context(), [report], roles, NOW)
+    assert name_key("Gary Payton II") != name_key("Gary Payton")
+
+
+def test_official_yang_alias_blocks_conflicting_confirmed_starter():
+    ctx = context()
+    ctx["official_source"] = dict(published_at=NOW.isoformat())
+    ctx["teams"][0]["official"] = dict(players=[dict(name="Yang, Hansen", status="Out")])
+    body = html("Confirmed").replace("Player 0", "Yang Hansen")
+    result = lineups.attach(ctx, GAME, lineups.parse(body, receipt()), NOW)
+    assert not result["lineups_confirmed"]
+    assert result["teams"][0]["lineup_conflicts"] == ["Yang Hansen"]
+
+
+def test_two_aliases_in_one_lineup_do_not_count_as_two_players():
+    body = html("Confirmed").replace("Player 0", "Yang Hansen").replace("Player 1", "Hansen Yang")
+    result = lineups.attach(context(), GAME, lineups.parse(body, receipt()), NOW)
+    assert not result["lineups_confirmed"]
+    assert all(t["lineup_status"] == "INVALID" for t in result["teams"])
+
+
 @pytest.mark.parametrize(
     "problem",
     [
