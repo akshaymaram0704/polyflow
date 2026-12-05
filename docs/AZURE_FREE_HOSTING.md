@@ -67,7 +67,7 @@ subscription. Actual account allowances showed 750 monthly Linux B2ats v2 hours.
 | VM `polyflow-nba` | One Standard_B2ats_v2, Ubuntu 24.04, 2 vCPU / 1 GiB RAM, 2 GiB swap | Covered by the verified 750-hour allowance during its eligible term |
 | OS disk | 64 GiB Standard HDD LRS | Approximately $3.008/month plus transactions |
 | Public IP | One Standard IPv4, SSH restricted to operator IP | Conservatively $0.005/hour, about $3.65/month |
-| Private backup | Hot LRS, seven rotating database/source pairs | Bounded below the verified 5 GB allowance |
+| Private backup | Hot LRS, seven daily database dumps and one cumulative source archive | Bounded below the verified 5 GB allowance |
 
 Disk and IP conservatively consume about **$6.66/month of student credit** if
 no corresponding free meter applies, plus usage-dependent operations/egress.
@@ -112,9 +112,11 @@ sudo journalctl -u polyflow-backup.service --no-pager -n 15
 ```
 
 Model fitting and the unrelated high-volume market recorder remain off this
-small host. The deployed app is the CI-verified `5e47bd39828c01267701eb096399e304c08d7a50`
-runtime; this hosting change adds operations documentation and a separate backup
-utility without changing predictions, stakes, fees or the seven-day protocol.
+small host. The initial app was the CI-verified `5e47bd39828c01267701eb096399e304c08d7a50`
+runtime. On December 5, the verified player-name fix in
+`101050c7abe5edc4e1b8ff9b65724d879351243c` passed CI and was deployed; see
+`NBA_NAME_MATCHING_2026-12-05.md`. Stakes, fees, model coefficients and the review
+cohort are unchanged.
 
 ## Private backups and restore
 
@@ -129,18 +131,29 @@ private `journal` container. Shared-key authentication and public blob access
 are disabled; no SAS token or storage account key is used. Blob versioning and
 soft deletion are not enabled so overwrites do not silently accumulate copies.
 
-Each UTC weekday overwrites its own dump (maximum 64 MiB) and raw-source archive
-(maximum 512 MiB), keeping total objects below 5 GB. The database is uploaded
-first: an oversized raw archive fails the job visibly but does not prevent the
-journal backup. Logs report byte counts and SHA-256 hashes. A source archive
-that approaches the cap requires a retention/storage review within the same
+Each UTC weekday overwrites its own database dump (maximum 64 MiB). One
+`sources-latest.tar.gz` holds the full cumulative source archive (maximum 4 GiB).
+Together, the eight objects are bounded to 4,764,729,344 bytes, below 5 decimal GB.
+The database is uploaded first: an oversized raw archive fails the job visibly
+but does not prevent the journal backup. Logs report sizes and SHA-256 hashes.
+An archive approaching 4 GiB still requires a retention/storage review within the
 no-charge boundary; do not silently delete research evidence or buy capacity.
+
+The original seven-copy design reached its 512 MiB archive cap on December 5;
+the daily database dump still succeeded. The new layout avoids storing seven
+copies of the same growing raw history. Only after the cumulative archive uploads
+successfully are the seven specifically named legacy archive blobs removed.
+All source files remain on the VM, including past comparison logs; no live journal
+or original research files are deleted. The cumulative archive does not provide
+seven versions of mutable metadata files. The seven database recovery points remain.
 
 For recovery, use the VM identity to download the latest successful dump and
 verify its SHA-256 against blob metadata. Restore with `pg_restore --exit-on-error`
 into a new database before replacing any live database. Download/check the raw
-archive too; matching `created_at` metadata identifies a pair from the same run.
-A newer journal can exist with an older archive if the archive stage failed.
+archive too; matching `created_at` metadata identifies the latest dump and archive
+from the same run. Older daily dumps normally use the newest cumulative archive;
+verify that their referenced source files are present. A newer journal can exist
+with an older archive if the archive stage failed.
 Restore archives without worker state, temporary files or locks, fix ownership
 to UID 10001, then verify exact frozen entries and bankroll totals before capture.
 This protects against VM/disk loss, not deletion of the entire Azure subscription.

@@ -1,4 +1,4 @@
-"""Back up the NBA database and source archive to seven rotating private blob pairs.
+"""Back up seven daily NBA databases and one cumulative private source archive.
 
 Run as root on the VM with azure-identity and azure-storage-blob installed.
 Uses the VM identity, scoped to the journal container; never reads storage keys.
@@ -15,8 +15,9 @@ from pathlib import Path
 
 
 def main():
+    from azure.core.exceptions import ResourceNotFoundError
     from azure.identity import ManagedIdentityCredential
-    from azure.storage.blob import BlobClient
+    from azure.storage.blob import BlobClient, ContainerClient
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--account", required=True)
@@ -47,15 +48,14 @@ def main():
                 stdout=stream,
                 check=True,
             )
-        # Seven pairs, each <=64 MiB + <=512 MiB, stay below 5 GB free storage.
+        # Seven <=64 MiB dumps plus one <=4 GiB archive use <5 decimal GB.
         if not 0 < path.stat().st_size <= 64 * 1024 * 1024:
             raise RuntimeError("Backup exceeds the bounded student storage plan")
         with ManagedIdentityCredential() as credential:
 
-            def upload(source, suffix):
+            def upload(source, name):
                 with source.open("rb") as stream:
                     checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-                name = f"weekday-{now.weekday()}.{suffix}"
                 with BlobClient(
                     account_url=f"https://{args.account}.blob.core.windows.net",
                     container_name=args.container,
@@ -80,7 +80,7 @@ def main():
                 )
 
             # Preserve the journal even if the larger raw archive exceeds its cap.
-            upload(path, "dump")
+            upload(path, f"weekday-{now.weekday()}.dump")
             volume = json.loads(
                 subprocess.check_output(["docker", "volume", "inspect", "polyflow_nbadata"])
             )[0]["Mountpoint"]
@@ -94,9 +94,36 @@ def main():
 
             with tarfile.open(archive, "w:gz", compresslevel=1) as bundle:
                 bundle.add(volume, arcname=".", filter=retained_source)
-            if not 0 < archive.stat().st_size <= 512 * 1024 * 1024:
+            if not 0 < archive.stat().st_size <= 4 * 1024**3:
                 raise RuntimeError("Journal saved, but source archive exceeds student storage cap")
-            upload(archive, "sources.tar.gz")
+            with ContainerClient(
+                account_url=f"https://{args.account}.blob.core.windows.net",
+                container_name=args.container,
+                credential=credential,
+            ) as container:
+                other_bytes = sum(
+                    blob.size
+                    for blob in container.list_blobs()
+                    if blob.name != "sources-latest.tar.gz"
+                )
+            if other_bytes + archive.stat().st_size > 5_000_000_000:
+                raise RuntimeError(
+                    "Journal saved, but source upload would exceed 5 GB during migration"
+                )
+            upload(archive, "sources-latest.tar.gz")
+            # Supersede legacy copies only after the complete cumulative archive is saved.
+            # The VM retains every original source file; no local research data is removed.
+            for day in range(7):
+                with BlobClient(
+                    account_url=f"https://{args.account}.blob.core.windows.net",
+                    container_name=args.container,
+                    blob_name=f"weekday-{day}.sources.tar.gz",
+                    credential=credential,
+                ) as legacy:
+                    try:
+                        legacy.delete_blob()
+                    except ResourceNotFoundError:
+                        pass
 
 
 if __name__ == "__main__":

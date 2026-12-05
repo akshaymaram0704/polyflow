@@ -40,3 +40,12 @@ availability, bankroll, journal and nightly-result suite passed all 48 tests.
 Live deployment verification compares every saved frozen entry and settlement
 with the pre-deploy export, checks fresh cloud collection and the corrected
 Portland challenger, and retains proof outside the public repository.
+
+Deployment passed those checks at 3:12 p.m. Chicago time on December 5, ahead of
+the 6:00 p.m. and 8:30 p.m. entry windows. All 58 saved frozen/settlement records
+and both model totals matched the pre-deploy export. Portland returned both
+challenger outcomes with player 1642905 resolved. Boston–Detroit still lacked a
+complete official report at that check and correctly remained unavailable.
+The full local suite passed 279 tests (one PostgreSQL-only skip); exact-revision
+CI 47569266055 passed Python 3.11/3.12/3.13 with PostgreSQL, frontend contracts,
+migration checks and Docker/Compose validation.
