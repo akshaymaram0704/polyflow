@@ -81,7 +81,7 @@ def snapshot(reports, game, cutoff):
     return teams
 
 
-def live_features(game, context, reports, roles, now):
+def live_features(game, context, reports, roles, now, *, cutoff_minutes=30):
     """Fail closed on unobserved, stale, ambiguous, or incomplete live inputs."""
     from zoneinfo import ZoneInfo
 
@@ -103,7 +103,7 @@ def live_features(game, context, reports, roles, now):
         for r in current_sources
     ):
         raise ValueError("Current-season role source is stale")
-    cutoff = min(now, timestamp(game["at"]) - timedelta(minutes=30))
+    cutoff = min(now, timestamp(game["at"]) - timedelta(minutes=cutoff_minutes))
     usable = [
         r
         for r in reports

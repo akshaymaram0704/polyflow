@@ -19,7 +19,7 @@ from app.db.evidence import DataState
 from app.db.models import Market
 from app.db.session import SessionLocal
 from app.logging import get_logger
-from app.nba import bankroll, continuity, lineups, nightly
+from app.nba import bankroll, continuity, lineups, market_model, nightly
 from app.nba.availability_model import live_features
 from app.nba.edge import compare, forward_summary, freeze_candidate, settlement
 from app.nba.model import features, probability, timestamp
@@ -85,6 +85,12 @@ async def collect():
     official_path = Path(settings.nba_archive_dir) / "official-injuries.json"
     official = json.loads(official_path.read_text()) if official_path.exists() else None
     candidate = json.loads((DATA / "availability-model.json").read_text())
+    market_artifact, market_error = market_model.current()
+    market_active = (
+        market_artifact is not None
+        and bool(market_artifact.get("activation_date"))
+        and (local.date().isoformat() >= market_artifact["activation_date"])
+    )
     role_path = Path(settings.nba_archive_dir) / "player-roles.json"
     roles = json.loads(role_path.read_text()) if role_path.exists() else None
     async with SessionLocal() as session:
@@ -269,6 +275,51 @@ async def collect():
                                     ),
                                 )
                             )
+                    if market_active:
+                        row["market_challenger"] = dict(
+                            model_id=market_artifact["model_id"], outcomes=[], recommendation=False
+                        )
+                        try:
+                            inputs = market_model.inputs(
+                                game,
+                                row["availability"],
+                                reports,
+                                roles,
+                                row["home_probability"],
+                                row["outcomes"],
+                                utcnow(),
+                            )
+                            mp = market_model.probability(
+                                market_artifact, inputs["market_home_probability"], inputs["x"]
+                            )
+                            row["market_challenger"].update(
+                                inputs=inputs,
+                                home_probability=mp,
+                                trained=market_artifact["trained"],
+                                status="PAPER TEST ONLY"
+                                if market_artifact["trained"]
+                                else "COLLECTING TRAINING DATA; MARKET-ONLY CONTROL",
+                            )
+                            for o in row["outcomes"]:
+                                book = next(b for b in books if b["asset_id"] == o["asset"])
+                                quote = dict(
+                                    asset=o["asset"],
+                                    outcome=o["outcome"],
+                                    side=o["side"],
+                                    **compare(
+                                        mp if o["side"] == "home" else 1 - mp, book, fee, utcnow()
+                                    ),
+                                )
+                                if not market_artifact["trained"]:
+                                    quote["cost_qualified"] = False
+                                    quote["blockers"].append(
+                                        "Training data only; learned model not fitted"
+                                    )
+                                row["market_challenger"]["outcomes"].append(quote)
+                        except (ValueError, KeyError, TypeError) as exc:
+                            row["market_challenger"].update(
+                                status="UNAVAILABLE", reason=str(exc)[:250], outcomes=[]
+                            )
                     # Ensure exact NBA outcomes are available in the existing manual paper flow.
                     async with SessionLocal() as session:
                         normalized = normalize_market({**raw, "category": "Sports"})
@@ -295,6 +346,8 @@ async def collect():
                     row["outcomes"] = []
                     if row.get("challenger"):
                         row["challenger"]["outcomes"] = []
+                    if row.get("market_challenger"):
+                        row["market_challenger"]["outcomes"] = []
                 return row
 
         comparisons = await asyncio.gather(*(one(g) for g in upcoming))
@@ -327,6 +380,17 @@ async def collect():
                     ),
                 ],
             )
+            if market_active and market_artifact["model_id"] not in {
+                m["id"] for m in slate_value["models"]
+            }:
+                slate_value["models"].append(
+                    dict(
+                        key="market",
+                        label="Market + confirmed lineups",
+                        id=market_artifact["model_id"],
+                        window_seconds=list(market_model.WINDOW),
+                    )
+                )
             await upsert(
                 session,
                 slate_key,
@@ -349,6 +413,24 @@ async def collect():
                 frozen = freeze_candidate(alternative, now)
                 key = bankroll.journal_key(candidate["model_id"], row["game"]["id"])
                 if frozen and not await session.get(DataState, key):
+                    frozen = bankroll.reserve(frozen, observations, settlements)
+                    session.add(DataState(key=key, value=frozen))
+                    observations[key] = frozen
+            market = row.get("market_challenger", {})
+            if len(market.get("outcomes", [])) == 2:
+                alternative = {
+                    **row,
+                    **market,
+                    "sources": {**row["sources"], "market_inputs": market["inputs"]},
+                }
+                frozen = freeze_candidate(alternative, now, window=market_model.WINDOW)
+                key = bankroll.journal_key(market_artifact["model_id"], row["game"]["id"])
+                if frozen and not await session.get(DataState, key):
+                    if not market_artifact["trained"]:
+                        frozen["selected_asset"] = None
+                        frozen["no_bet_reason"] = (
+                            "Confirmed training snapshot; learned model not fitted"
+                        )
                     frozen = bankroll.reserve(frozen, observations, settlements)
                     session.add(DataState(key=key, value=frozen))
                     observations[key] = frozen
@@ -493,7 +575,11 @@ async def view(session):
             context["lineups_confirmed"] = False
             for team in context.get("teams", []):
                 team["lineup_status"] = "EXPIRED" if observed else "UNAVAILABLE"
-        for outcome in row["outcomes"] + row.get("challenger", {}).get("outcomes", []):
+        for outcome in (
+            row["outcomes"]
+            + row.get("challenger", {}).get("outcomes", [])
+            + row.get("market_challenger", {}).get("outcomes", [])
+        ):
             outcome["fresh"] = (
                 0 <= (now - timestamp(outcome["quoted_at"])).total_seconds() <= 45
                 and timestamp(row["game"]["at"]) > now
@@ -552,6 +638,12 @@ async def view(session):
     from app.nba.worker import recorder_health
 
     continuity_row = await session.get(DataState, "nba:continuity")
+    market_artifact, market_error = market_model.current()
+    all_models = list(models)
+    if market_artifact:
+        all_models.append(
+            dict(key="market", label="Market + confirmed lineups", id=market_artifact["model_id"])
+        )
     return {
         **value,
         "recorder": recorder_health(settings.nba_archive_dir)
@@ -560,6 +652,10 @@ async def view(session):
         "continuity": continuity_row.value if continuity_row else {},
         "health": health_view,
         "paper_plan": dict(bankroll.PLAN),
+        "market_challenger": market_model.summary(
+            market_artifact, observed, resolutions, market_error
+        ),
+        "overall": nightly.overall(observed, resolutions, all_models),
         "nightly": night_reports[:7],
         "weekly": nightly.week_report(night_reports, now),
         "settlement_health": settlement_status,

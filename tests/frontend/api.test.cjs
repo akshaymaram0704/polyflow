@@ -117,3 +117,16 @@ test('weekly paper totals preserve pending status and show the exact test dates'
  assert.match(html,/awaiting settlement/);assert.match(html,/\$20 pending/);
  assert.doesNotMatch(html,/\$null|NaN/);assert.equal(context.nbaWeekReport(null),'');
 });
+
+test('new NBA experiment never presents unfitted data collection as profitable picks',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const context={esc:String,num:String,badge:String,money:v=>'$'+v,table:(h,rows)=>JSON.stringify(rows)};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../../app/web/static/alpha.js'),'utf8'),context);
+ const html=context.nbaMarketReport({status:'COLLECTING TRAINING DATA',trained:false,resolved_games:0,
+  minimum_games:200,resolved_dates:0,minimum_dates:30,frozen_games:0,note:'Separate experiment'});
+ assert.match(html,/No fitted model or new-model bets yet/);
+ assert.match(html,/5–15 minutes/);assert.match(html,/Old unconfirmed games do not count/);
+ const results=context.nbaOverallReport([{model:'New',wins:0,losses:0,pending_bets:0,
+  bankroll:{realized_pnl:0,pending_cost:0}}]);
+ assert.match(results,/No settled bets/);assert.doesNotMatch(results,/\$null|NaN/);
+});

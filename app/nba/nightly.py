@@ -11,6 +11,33 @@ def game_day(game):
     return timestamp(game["at"]).astimezone(ZoneInfo("America/New_York")).date().isoformat()
 
 
+def overall(observations, settlements, models):
+    """All-time results for each alternative model, beyond the initial seven-day card."""
+    result = []
+    for model in models:
+        entries = {
+            k: r
+            for k, r in observations.items()
+            if r["model_id"] == model["id"]
+            and r.get("policy") == bankroll.POLICY
+            and r.get("selected_asset")
+        }
+        resolved = [(r, settlements[k]) for k, r in entries.items() if k in settlements]
+        wins = sum(r["selected_asset"] == s["winning_asset"] for r, s in resolved)
+        result.append(
+            dict(
+                model=model["label"],
+                model_id=model["id"],
+                bets=len(entries),
+                wins=wins,
+                losses=len(resolved) - wins,
+                pending_bets=len(entries) - len(resolved),
+                bankroll=bankroll.balance(observations, settlements, model["id"]),
+            )
+        )
+    return result
+
+
 def update_slate(previous, games, comparisons, now):
     """Track coverage before outcomes are known; never erase a previously observed game."""
     slate = dict(previous or {})
@@ -28,13 +55,22 @@ def update_slate(previous, games, comparisons, now):
         remaining = (timestamp(row["game"]["at"]) - now).total_seconds()
         if 900 <= remaining <= 1800:
             candidate = row.get("challenger", {})
-            saved[gid]["window_attempt"] = dict(
-                at=now.isoformat(),
-                baseline_reason=row.get("error") or "No valid fresh paired quote captured",
-                availability_reason=candidate.get("reason")
+            saved[gid]["window_attempt"] = {
+                **saved[gid].get("window_attempt", {}),
+                "at": now.isoformat(),
+                "baseline_reason": row.get("error") or "No valid fresh paired quote captured",
+                "availability_reason": candidate.get("reason")
                 or row.get("error")
                 or "No valid fresh paired quote captured",
-            )
+            }
+        if 300 <= remaining <= 900:
+            saved[gid]["window_attempt"] = {
+                **saved[gid].get("window_attempt", {}),
+                "market_reason": row.get("market_challenger", {}).get("reason")
+                or row.get("error")
+                or "No confirmed fresh paired quote captured",
+                "market_at": now.isoformat(),
+            }
     return {
         **slate,
         "games": saved,
@@ -49,6 +85,7 @@ def report(day, slate, observations, settlements, models, now):
     plan = slate.get("paper_plan")
     games = {gid: value["game"] for gid, value in slate.get("games", {}).items()}
     for model in models:
+        window = model.get("window_seconds", [900, 1800])
         frozen = {
             r["game"]["id"]: (key, r)
             for key, r in observations.items()
@@ -94,7 +131,7 @@ def report(day, slate, observations, settlements, models, now):
                 row.update(status="WON" if won else "LOST", pnl=result["pnl"], winner=winner)
             elif selected:
                 row["status"] = "PENDING SETTLEMENT" if now >= timestamp(game["at"]) else "LOCKED"
-            elif now > timestamp(game["at"]) - timedelta(minutes=15):
+            elif now > timestamp(game["at"]) - timedelta(seconds=window[0]):
                 attempt = slate.get("games", {}).get(gid, {}).get("window_attempt", {})
                 row.update(
                     status="MISSED SNAPSHOT",
@@ -103,7 +140,9 @@ def report(day, slate, observations, settlements, models, now):
                 )
             else:
                 row["status"] = "WAITING FOR LOCK"
-                row["lock_starts_at"] = (timestamp(game["at"]) - timedelta(minutes=30)).isoformat()
+                row["lock_starts_at"] = (
+                    timestamp(game["at"]) - timedelta(seconds=window[1])
+                ).isoformat()
             rows.append(row)
         settled = [r for r in rows if r["status"] in ["WON", "LOST"]]
         bets = [r for r in rows if r["outcome"] is not None]
@@ -114,6 +153,7 @@ def report(day, slate, observations, settlements, models, now):
             dict(
                 model_id=model["id"],
                 model=model["label"],
+                window_minutes=[window[0] / 60, window[1] / 60],
                 bankroll=bankroll.balance(observations, settlements, model["id"])
                 if plan and plan["policy"] == bankroll.POLICY
                 else None,

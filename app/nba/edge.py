@@ -63,11 +63,11 @@ def compare(probability, book, fee, now):
     )
 
 
-def freeze_candidate(row, now):
+def freeze_candidate(row, now, *, window=(900, 1800)):
     """One observation per game in a predeclared window, including no-bet outcomes."""
     seconds = (timestamp(row["game"]["at"]) - now).total_seconds()
     outcomes = row.get("outcomes", [])
-    if not 900 <= seconds <= 1800 or len(outcomes) != 2 or row.get("error"):
+    if not window[0] <= seconds <= window[1] or len(outcomes) != 2 or row.get("error"):
         return None
     if any(
         not 0 < o["bid"] < o["ask"] < 1

@@ -307,6 +307,43 @@ async def test_collection_matches_both_sides_and_never_rewrites_frozen_game(monk
     async with SessionLocal() as s:
         assert (await s.get(DataState, challenger_key)).value == challenger
 
+    # The later confirmed-input cohort freezes independently and cannot rewrite either control.
+    later = NOW + timedelta(minutes=10)
+    artifact = service.market_model.load()
+    monkeypatch.setattr(
+        service.market_model,
+        "current",
+        lambda: ({**artifact, "activation_date": "2026-12-02"}, None),
+    )
+    monkeypatch.setattr(service, "utcnow", lambda: later)
+    monkeypatch.setattr(
+        service.market_model,
+        "inputs",
+        lambda *args: dict(
+            version=service.market_model.VERSION,
+            features=service.market_model.FEATURES,
+            x=[0.0] * 11,
+            market_home_probability=0.5,
+            as_of=later.isoformat(),
+        ),
+    )
+
+    async def later_books(self, tokens):
+        return [{**book(later), "asset_id": t, "market": "condition"} for t in tokens]
+
+    monkeypatch.setattr(FakeClient, "get_books", later_books)
+    await service.collect()
+    async with SessionLocal() as s:
+        market_key = service.bankroll.journal_key(artifact["model_id"], "test-game")
+        market = (await s.get(DataState, market_key)).value
+        assert market["selected_asset"] is None and "not fitted" in market["no_bet_reason"]
+        assert market["sources"]["market_inputs"]["x"] == [0.0] * 11
+        assert (await s.get(DataState, key)).value == first
+        assert (await s.get(DataState, challenger_key)).value == challenger
+        view = await service.view(s)
+        assert view["market_challenger"]["frozen_games"] == 1
+        assert view["overall"][-1]["bets"] == 0
+
 
 def test_forward_summary_separates_unresolved_games():
     from app.nba.edge import forward_summary
