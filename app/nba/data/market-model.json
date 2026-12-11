@@ -16,7 +16,7 @@
   "trained": false,
   "enabled": false,
   "activation_date": "2026-12-11",
-  "frozen_at": "2026-12-11T05:12:45.428472+00:00",
+  "frozen_at": "2026-12-11T05:18:09.944161+00:00",
   "protocol_sha256": "7d43206d7e47b95b6151112936a8413ba7313fac8ab4a930fa15ded3934cbd0d",
   "stage": "COLLECTING TRAINING DATA",
   "sizing": "flat20",
@@ -24,6 +24,6 @@
     300,
     900
   ],
-  "feature_sha256": "aa3a79288ab73868948d1bebd3bb28be93e636cc13fa55a2de174b9bab291d27",
-  "model_id": "6c9076f618c66adf37116911b2831dadfd7d3cbdd37bbd32141edc3b91bbad12"
+  "feature_sha256": "141e15da1a387eca30adf01fd158ad6a7cc09de757591c808a02c726a8a163ea",
+  "model_id": "956aceccfdb0edec15a57b2b670d97757ba39fb4ebe25cf034106229bea79fbe"
 }

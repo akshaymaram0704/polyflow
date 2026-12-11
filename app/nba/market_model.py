@@ -3,7 +3,7 @@
 import hashlib
 import json
 import math
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -52,10 +52,16 @@ def current():
 
 
 def validate_artifact(artifact):
+    activation = artifact.get("activation_date")
+    if activation is not None and (
+        not isinstance(activation, str) or date.fromisoformat(activation).isoformat() != activation
+    ):
+        raise ValueError("Invalid activation date")
     if (
         artifact.get("version") != VERSION
         or artifact.get("features") != FEATURES
         or artifact.get("enabled") is not False
+        or not isinstance(artifact.get("trained"), bool)
         or artifact.get("feature_sha256") != hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         or artifact.get("model_id")
         != digest({k: v for k, v in artifact.items() if k != "model_id"})

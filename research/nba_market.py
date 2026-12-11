@@ -92,9 +92,14 @@ def evaluate(rows, fitted):
     import math
 
     result = {"games": len(rows)}
-    for name in ("market", "challenger"):
+    for name in ("market", "team", "challenger"):
         probabilities = [
-            r["q"] if name == "market" else mm.probability(fitted, r["q"], r["x"]) for r in rows
+            r["q"]
+            if name == "market"
+            else 1 / (1 + math.exp(-max(-35, min(35, mm.logit(r["q"]) + r["x"][0]))))
+            if name == "team"
+            else mm.probability(fitted, r["q"], r["x"])
+            for r in rows
         ]
         result[name + "_log_loss"] = sum(
             -(r["y"] * math.log(max(p, 1e-8)) + (1 - r["y"]) * math.log(max(1 - p, 1e-8)))

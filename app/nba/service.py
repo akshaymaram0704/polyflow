@@ -289,6 +289,7 @@ async def collect():
                                 row["outcomes"],
                                 utcnow(),
                             )
+                            inputs["team_model_id"] = artifact["model_id"]
                             mp = market_model.probability(
                                 market_artifact, inputs["market_home_probability"], inputs["x"]
                             )
