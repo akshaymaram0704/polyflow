@@ -1,0 +1,8 @@
+{
+  "captured_at": "2026-09-09T03:25:18.555712+00:00",
+  "source": "public API observations and explicitly simulated paper ledger",
+  "path": "research/data/copy-rebuild/observations.json",
+  "sha256": "89c7b3c881d36fd4707fd4f710bd1b49816c006a01c63737fd3aab536fa8fae1",
+  "bytes": 10032525,
+  "note": "Raw evidence remains local and ignored by Git; recorded-time and known-time fields are preserved."
+}

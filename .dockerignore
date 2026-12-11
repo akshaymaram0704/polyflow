@@ -10,3 +10,6 @@ tests/
 .ruff_cache/
 *.md
 !README.md
+
+research/data/
+research/results/

@@ -12,9 +12,12 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import (
+    alpha,
     backtest,
+    copying,
     health,
     markets,
+    product,
     recommendations,
     stream,
     traders,
@@ -31,19 +34,19 @@ log = get_logger(__name__)
 STATIC_DIR = Path(__file__).parent / "web" / "static"
 
 DESCRIPTION = """
-**PolyFlow** turns raw Polymarket data into ranked trading intelligence.
-
-* Ingests markets, trades and trader positions across 500+ prediction markets.
-* Ranks traders on profitability, consistency, sizing and risk-adjusted return.
-* Surfaces high-confidence, consensus-driven trade recommendations.
-* Streams sub-second price updates over WebSocket (`/ws/prices`).
+PolyFlow measures prediction-market opportunities and executes guarded paper strategies.
+Market tape + smart-wallet evidence → alpha → net edge → shared risk → paper ledger.
+Profitability is unvalidated. Live alpha execution is unavailable.
 """
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
-    log.info("Starting PolyFlow API (mode=%s)", "fixtures" if settings.use_fixtures else "live")
+    log.info(
+        "Starting PolyFlow API (mode=%s)",
+        "fixtures" if settings.use_fixtures else "public-data-paper",
+    )
     # On SQLite / offline runs, create tables directly. Postgres uses Alembic.
     if settings.is_sqlite:
         await init_db()
@@ -52,10 +55,12 @@ async def lifespan(app: FastAPI):
     stop = asyncio.Event()
     bg_tasks: list[asyncio.Task] = []
     if settings.run_worker_in_api:
-        bg_tasks = await _start_in_process_worker(stop)
+        bg_tasks = await _start_in_process_worker(stop, app)
 
     yield
 
+    if getattr(app.state, "scheduler", None):
+        app.state.scheduler.shutdown(wait=False)
     stop.set()
     for task in bg_tasks:
         task.cancel()
@@ -65,42 +70,35 @@ async def lifespan(app: FastAPI):
     await close_client()
 
 
-async def _start_in_process_worker(stop: asyncio.Event) -> list[asyncio.Task]:
-    """Run the pipeline + price streamer inside the API.
-
-    Markets are synced first (fast) so the price stream has tokens; the heavier
-    trades/traders/scoring pass runs in the BACKGROUND so a slow or rate-limited
-    ingest never blocks or crashes API startup.
-    """
-    from app.clients.websocket import PriceStreamer
+async def _start_in_process_worker(stop: asyncio.Event, app: FastAPI) -> list[asyncio.Task]:
+    """Start independent copy polling and immediate background historical ingestion."""
     from app.worker import pipeline
     from app.worker.scheduler import build_scheduler
 
-    log.info("run_worker_in_api=true -> seeding pipeline in-process")
-    try:
-        tokens = await pipeline.job_sync_markets()
-    except Exception as exc:  # noqa: BLE001 - never block startup
-        log.error("initial market sync failed: %s", exc)
-        tokens = []
+    scheduler = build_scheduler()
+    app.state.scheduler = scheduler
+    scheduler.start()
 
-    streamer = PriceStreamer()
-    await streamer.set_assets(tokens)
-    streamer_task = asyncio.create_task(streamer.run(stop))
-
-    async def _seed_rest() -> None:
-        for step in (pipeline.job_sync_trades, pipeline.job_sync_traders, pipeline.job_scoring):
+    async def seed():
+        # Existing histories begin immediately; empty installs discover candidates next.
+        for step in (
+            pipeline.job_history,
+            pipeline.job_sync_markets,
+            pipeline.job_sync_trades,
+            pipeline.job_sync_traders,
+            pipeline.job_history,
+            pipeline.job_scoring,
+        ):
             try:
                 await step()
-            except Exception as exc:  # noqa: BLE001 - log and continue
+            except Exception as exc:
                 log.error("initial %s failed: %s", step.__name__, exc)
-        await streamer.set_assets(pipeline.tracked_tokens())
 
-    seed_task = asyncio.create_task(_seed_rest())
+    # No market/history network call delays HTTP readiness or the copy scheduler.
+    seed_task = asyncio.create_task(seed(), name="startup-ingestion")
+    from app.alpha.feed import run_recorder
 
-    scheduler = build_scheduler()
-    scheduler.start()
-    log.info("In-process worker active (API serving; ingestion running in background)")
-    return [streamer_task, seed_task]
+    return [seed_task, asyncio.create_task(run_recorder(stop), name="market-recorder")]
 
 
 def create_app() -> FastAPI:
@@ -113,9 +111,15 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(markets.router)
     app.include_router(traders.router)
-    app.include_router(recommendations.router)
-    app.include_router(backtest.router)
-    app.include_router(trading.router)
+    app.include_router(product.router)
+    app.include_router(alpha.router)
+    # Compatibility endpoints exist only in explicitly synthetic test mode.
+    # The normal product cannot reach legacy signals, synthetic backtests or old orders.
+    if settings.use_fixtures:
+        app.include_router(recommendations.router)
+        app.include_router(backtest.router)
+        app.include_router(trading.router)
+        app.include_router(copying.router)
     app.include_router(stream.router)
 
     # Dashboard (static single-page UI).
@@ -135,7 +139,7 @@ def create_app() -> FastAPI:
         return {
             "name": "PolyFlow",
             "version": "0.1.0",
-            "mode": "fixtures" if settings.use_fixtures else "live",
+            "mode": "fixtures" if settings.use_fixtures else "public-data-paper",
             "docs": "/docs",
             "dashboard": "/dashboard",
         }

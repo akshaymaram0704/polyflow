@@ -1,72 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PolyFlow — Follow the smartest money on Polymarket</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=12" />
-</head>
-<body>
-  <nav id="nav">
-    <a class="brand" href="#/">
-      <svg class="hex" width="24" height="26" viewBox="0 0 26 28" aria-hidden="true">
-        <path d="M13 1 L24 7 V21 L13 27 L2 21 V7 Z" fill="none" stroke="#00C805" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M13 8 L18 11 V17 L13 20 L8 17 V11 Z" fill="#00C805"/>
-      </svg>
-      <span class="wordmark">PolyFlow</span>
-    </a>
-    <div class="nav-links">
-      <a data-route="" href="#/">Home</a>
-      <a data-route="live" href="#/live">Live</a>
-      <a data-route="signals" href="#/signals">Signals</a>
-      <a data-route="traders" href="#/traders">Traders</a>
-      <a data-route="markets" href="#/markets">Markets</a>
-      <a data-route="trading" href="#/trading">Trade</a>
-      <a data-route="auto" href="#/auto">ShayBot</a>
-      <a data-route="portfolio" href="#/portfolio">Portfolio</a>
-    </div>
-    <div class="nav-actions">
-      <span id="mode-chip" class="mode">fixtures</span>
-      <a class="pill" href="#/trading">Open app</a>
-    </div>
-  </nav>
-
-  <div id="app"><!-- routed page renders here --></div>
-
-  <footer>
-    <div class="foot">
-      <div class="foot-col brand-col">
-        <div class="brand">
-          <svg class="hex" width="20" height="22" viewBox="0 0 26 28"><path d="M13 1 L24 7 V21 L13 27 L2 21 V7 Z" fill="none" stroke="#00C805" stroke-width="2" stroke-linejoin="round"/></svg>
-          <span class="wordmark">PolyFlow</span>
-        </div>
-        <p class="muted">Trading intelligence for Polymarket. Rank the winners, follow the money.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101719" />
+    <title>PolyFlow · Sports markets</title>
+    <link rel="stylesheet" href="/static/styles.css?v=nba-market-20261211" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#/"
+        >◈ <strong>PolyFlow</strong><span>SPORTS RESEARCH</span></a
+      >
+      <nav aria-label="Primary navigation">
+        <a href="#/">Find markets</a><a href="#/nba">NBA model</a><a href="#/activity">Activity</a>
+        <a href="#/portfolio">Portfolio</a><a href="#/research">Research</a
+        ><a href="#/settings">Settings</a>
+      </nav>
+      <div class="header-status">
+        <span class="badge">PAPER</span
+        ><button id="emergency" class="danger">Pause all</button>
       </div>
-      <div class="foot-col">
-        <h4>Product</h4>
-        <a href="#/signals">Signals</a><a href="#/traders">Traders</a>
-        <a href="#/markets">Markets</a><a href="#/trading">Paper Trading</a>
-      </div>
-      <div class="foot-col">
-        <h4>Resources</h4>
-        <a href="#/performance">Performance</a><a href="/docs" target="_blank">API docs</a>
-        <a href="/redoc" target="_blank">API reference</a>
-      </div>
-      <div class="foot-col">
-        <h4>Status</h4>
-        <span id="foot-mode" class="muted">—</span>
-        <span id="foot-updated" class="muted"></span>
-      </div>
-    </div>
-    <div class="foot-base muted">© 2026 PolyFlow · Read-only analytics · Not financial advice</div>
-  </footer>
-
-  <div id="tooltip" class="tooltip"></div>
-  <script src="/static/app.js?v=12"></script>
-</body>
+    </header>
+    <div id="system-strip" role="status">Checking system status…</div>
+    <main id="app" tabindex="-1">
+      <p class="empty">Loading sports markets…</p>
+    </main>
+    <div id="toast" role="status"></div>
+    <footer>
+      Paper execution uses observed market data. Returns are unvalidated.
+      <a href="/docs">API documentation</a>
+    </footer>
+    <script src="/static/api.js?v=nba-market-20261211"></script>
+    <script src="/static/alpha.js?v=nba-market-20261211"></script>
+    <script src="/static/app.js?v=nba-market-20261211"></script>
+  </body>
 </html>

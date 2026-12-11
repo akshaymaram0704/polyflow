@@ -1,0 +1,91 @@
+{
+  "capture_counts": {
+    "events": 114,
+    "quotes": 693,
+    "rankings": 5741,
+    "resolutions": 0,
+    "fills": 5,
+    "signals": 24
+  },
+  "replays": [
+    {
+      "latency_seconds": 1,
+      "engine": "app.copying.service.execute_signal",
+      "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+      "strategy": "top5_quant_at_event_time",
+      "net_return": null,
+      "status": "INCOMPLETE COVERAGE",
+      "missing_selection": 4,
+      "missing_quote": 43,
+      "copied": 8,
+      "open_lots": 1,
+      "cash": 9800.000001419248
+    },
+    {
+      "latency_seconds": 5,
+      "engine": "app.copying.service.execute_signal",
+      "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+      "strategy": "top5_quant_at_event_time",
+      "net_return": null,
+      "status": "INCOMPLETE COVERAGE",
+      "missing_selection": 4,
+      "missing_quote": 41,
+      "copied": 8,
+      "open_lots": 1,
+      "cash": 9800.000001419248
+    },
+    {
+      "latency_seconds": 15,
+      "engine": "app.copying.service.execute_signal",
+      "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+      "strategy": "top5_quant_at_event_time",
+      "net_return": null,
+      "status": "INCOMPLETE COVERAGE",
+      "missing_selection": 4,
+      "missing_quote": 53,
+      "copied": 2,
+      "open_lots": 1,
+      "cash": 9950.000000354812
+    },
+    {
+      "latency_seconds": 30,
+      "engine": "app.copying.service.execute_signal",
+      "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+      "strategy": "top5_quant_at_event_time",
+      "net_return": null,
+      "status": "INCOMPLETE COVERAGE",
+      "missing_selection": 4,
+      "missing_quote": 46,
+      "copied": 8,
+      "open_lots": 1,
+      "cash": 9800.000001419248
+    },
+    {
+      "latency_seconds": 60,
+      "engine": "app.copying.service.execute_signal",
+      "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+      "strategy": "top5_quant_at_event_time",
+      "net_return": null,
+      "status": "INCOMPLETE COVERAGE",
+      "missing_selection": 4,
+      "missing_quote": 50,
+      "copied": 5,
+      "open_lots": 1,
+      "cash": 9875.00000088703
+    }
+  ],
+  "train": null,
+  "validation": null,
+  "test": null,
+  "walk_forward": [],
+  "paper_fills": 5,
+  "live_results": null,
+  "profitability_evidence": "INSUFFICIENT EVIDENCE",
+  "limitations": [
+    "Short prospective observation window",
+    "Historical closed positions do not supply historical executable books",
+    "No unsupported sub-minute backfill",
+    "Current wallet discovery creates selection bias",
+    "Missing matched follower outcomes prevent model calibration"
+  ]
+}

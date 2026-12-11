@@ -15,13 +15,14 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.evidence import MarketResolution
 from app.db.models import Market, Order
 from app.logging import get_logger
 
 log = get_logger(__name__)
 
 _RESOLVED_THRESHOLD = 0.99  # a token priced at/above this is treated as the winner
-_ACTIVE_STATES = ("submitted", "filled")
+_ACTIVE_STATES = ("filled",)
 
 
 # --------------------------------------------------------------------------- #
@@ -73,12 +74,19 @@ async def _price_and_winner_maps(
         tokens, prices = m.clob_token_ids or [], m.outcome_prices or []
         for tok, price in zip(tokens, prices, strict=False):
             price_map[str(tok)] = float(price)
-        resolved = m.closed or (prices and max(float(p) for p in prices) >= _RESOLVED_THRESHOLD)
-        if resolved:
-            w = winning_asset(tokens, prices)
-            if w:
-                for tok in tokens:
-                    winner_map[str(tok)] = w
+    resolutions = (
+        await session.execute(
+            select(MarketResolution).where(MarketResolution.condition_id.in_(condition_ids))
+        )
+    ).scalars()
+    resolved = {r.condition_id: r.winning_asset for r in resolutions}
+    markets = (
+        await session.execute(select(Market).where(Market.condition_id.in_(condition_ids)))
+    ).scalars()
+    for market in markets:
+        if market.condition_id in resolved:
+            for token in market.clob_token_ids:
+                winner_map[str(token)] = resolved[market.condition_id]
     return price_map, winner_map
 
 
@@ -114,9 +122,7 @@ async def pnl_summary(session: AsyncSession, mode: str = "paper") -> dict:
     orders = list(
         (
             await session.execute(
-                select(Order).where(
-                    Order.mode == mode, Order.status.notin_(("rejected", "skipped"))
-                )
+                select(Order).where(Order.mode == mode, Order.status.in_(("filled", "settled")))
             )
         ).scalars()
     )

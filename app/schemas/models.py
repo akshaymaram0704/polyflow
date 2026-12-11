@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("*", mode="after")
+    @classmethod
+    def utc_datetimes(cls, value):
+        # SQLite drops timezone metadata; persisted application datetimes are UTC.
+        if isinstance(value, datetime) and value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value
 
 
 class MarketOut(ORMModel):
@@ -71,6 +79,16 @@ class TraderDetailOut(TraderOut):
 
 
 class LeaderboardEntry(BaseModel):
+    skill_score: float | None = None
+    copyability_score: float | None = None
+    copyability_evidence: dict = {}
+    expected_copy_return: float | None = None
+    skill_evidence: dict = {}
+    model_version: str | None = None
+    computed_at: datetime | None = None
+    data_source: str = "unknown"
+    stale: bool = True
+    legacy_rank: int | None = None
     rank: int | None = None
     proxy_wallet: str
     username: str | None = None

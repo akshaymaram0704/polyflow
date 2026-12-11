@@ -1,0 +1,109 @@
+{
+  "latency_seconds": 30,
+  "engine": "app.copying.service.execute_signal",
+  "source": "RECORDED POLYMARKET / OBSERVED PAPER",
+  "strategy": "top5_quant_at_event_time",
+  "net_return": null,
+  "decisions": [
+    {
+      "id": "237e2bebb7b976bc44228244a9fc0b4450c2e4fa1882ac9f7a8641d0ffbb9c4b",
+      "at": "2026-09-09T02:59:30+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.010449775999999966,
+      "capacity_usd": 3755.9241720000005,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "ff9a65e1421a1d7edb78c0f3637500fb9af2d349bec097d01fd48bd335cd330c",
+      "at": "2026-09-09T03:09:54+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.590867,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "7f892557159aa70b009a462a208e47b37cba0241579ca02451691453894ce923",
+      "at": "2026-09-09T03:10:21+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.590867,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "8a84143c89b9d23429fb6e37a2ee48c15e428cd0a00ae9c172f8bb921cc2db3e",
+      "at": "2026-09-09T03:13:33+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "014e4e8d7a108e2fcd0dc8ddcd8cad3e34be21ed468a2095c0d85092f4a55224",
+      "at": "2026-09-09T03:15:16+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "dd3dc3941147f7af49b17b88aadccb73d4475b416ad9841b22905c7b727f07fd",
+      "at": "2026-09-09T03:17:42+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.010449995499999976,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "49215a522fd63978bd49223eb959b6041386a8c87dd0600629592bd106f82b1b",
+      "at": "2026-09-09T03:17:48+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044999999999996,
+      "capacity_usd": 3703.50583027425,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "ce0a2c2d0555cf40b56cceda4b7949640931b7974a0b0f55693eb3bd7caaaa06",
+      "at": "2026-09-09T03:18:51+00:00",
+      "state": "FILLED",
+      "reason": "simulated from observed depth",
+      "fill_fraction": 0.9999999929037368,
+      "slippage": 0.01044996419999994,
+      "capacity_usd": 3727.83726315,
+      "shares": 54.015835,
+      "fees_usd": 0.6685669468434207
+    },
+    {
+      "id": "fae4e72030cdc705ae61739ee6d6bb4a0a120e872364d3917ec9b72c695a1742",
+      "at": "2026-09-09T03:23:42+00:00",
+      "state": "SKIPPED",
+      "reason": "balance or portfolio exposure limit"
+    }
+  ],
+  "status": "INCOMPLETE COVERAGE",
+  "missing_selection": 4,
+  "missing_quote": 46,
+  "copied": 8,
+  "open_lots": 1,
+  "cash": 9800.000001419248
+}

@@ -1,0 +1,3524 @@
+{
+  "created_at": "2026-09-08T23:07:55.121667+00:00",
+  "data_sha256": "4e3ac805772d1b702a4166328997f9e0f9447e5fe7f18b160de6f7e11699eb5e",
+  "source_manifest": {
+    "started_at": "2026-09-08T23:07:44.521885+00:00",
+    "source": "official_polymarket_public_apis",
+    "wallet_selection": "first distinct wallets in latest public trades; current-activity bias",
+    "wallet_limit": 30,
+    "closed_pages_limit": 6,
+    "requests": [
+      {
+        "file": "book-107064985435494333113391038470401719113272800530429703182710416066774068907304.json",
+        "url": "https://clob.polymarket.com/book",
+        "params": {
+          "token_id": "107064985435494333113391038470401719113272800530429703182710416066774068907304"
+        },
+        "requested_at": "2026-09-08T23:07:54.842503+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.959055+00:00",
+        "sha256": "2230fc565c643ed3b25170dfdbe9b25c3415f4e833f6e962ba05658deb98e555",
+        "rows": null
+      },
+      {
+        "file": "book-32338220190071351435772801779725302244575775216413325951443816017994629993401.json",
+        "url": "https://clob.polymarket.com/book",
+        "params": {
+          "token_id": "32338220190071351435772801779725302244575775216413325951443816017994629993401"
+        },
+        "requested_at": "2026-09-08T23:07:54.233709+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.413828+00:00",
+        "sha256": "cb9a92cee89608c195974a98516948c2b02d32cae2c9ad152e4f2f2d329183c8",
+        "rows": null
+      },
+      {
+        "file": "book-54533043819946592547517511176940999955633860128497669742211153063842200957669.json",
+        "url": "https://clob.polymarket.com/book",
+        "params": {
+          "token_id": "54533043819946592547517511176940999955633860128497669742211153063842200957669"
+        },
+        "requested_at": "2026-09-08T23:07:54.580132+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.693159+00:00",
+        "sha256": "bb7528427f5ef129362d9635d06d06acde77893476aa8ff10649b661b6e67faf",
+        "rows": null
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.118758+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.272420+00:00",
+        "sha256": "07fa8df50471a0d6e30cfd42da9cfd527ed45f1dce81de536c49fa2066fb9922",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.225431+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.514550+00:00",
+        "sha256": "83b65f18f7062f4d3c3c25a939f1ed51504cdd091c2bffbc4e225cbdd1078003",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.079104+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.231439+00:00",
+        "sha256": "07802c8117a97cd5e34122fa1188693f6b490d659322288ffa7541707406a1d4",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.424869+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.574324+00:00",
+        "sha256": "715b66a0fd2f56da4bf3a9377577e27b61251a37bfdc3ba38ab4580ad6c88466",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.722537+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.862089+00:00",
+        "sha256": "f54048522970298c406267db221d872e43f784285e49fc0deec786eaed114181",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x13e0d447520ebe7f8eeaf7817211201b2c585204-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.907455+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.026002+00:00",
+        "sha256": "c4faa96fb8168c42d64ad81c8ddc47930a59b7c0a976904341f8ba4dcfd95c84",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.416599+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.474970+00:00",
+        "sha256": "39114fc45611f20c8728beaba1a400f016b12faefaa31af912ffee6caa0c1fc0",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.667593+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.863206+00:00",
+        "sha256": "6684d73e1dd5a3b71494797dcba4aefe33d59dca49ae51f5d79f8e1c0d589c27",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.503559+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.542740+00:00",
+        "sha256": "609e0a1dcebf1834df17e9b0524cfe231d036113bd96bf09d2ca11a9c8721231",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.596426+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.646770+00:00",
+        "sha256": "3cfc7066ea4ee58dd81ef197d459302eb82ea4a0e3d0a986cc670d8af6d46348",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.867338+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.934044+00:00",
+        "sha256": "562e92cf41069b717b2ff9b7958af1e2057dd9f4e500a57ba28952339f642b74",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x1cba5593c7f29eca329a4749e447a81b4ec1b694-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.031338+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.173233+00:00",
+        "sha256": "17af8af560bd7de0ec6a539f006c1160dd1d99aad7b029004a69c638500ba5c3",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.029011+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.278697+00:00",
+        "sha256": "eff42eadc1fbd969ab134a3595b0bfd3d9240a1f7353524c1ff5b2bcefaa8a62",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.283428+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.626254+00:00",
+        "sha256": "03355562b270074f7882b69d7ceb7a1b524ef0decb515028b5918b3017f56034",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.140359+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.501260+00:00",
+        "sha256": "0da7aceebb30a793912a7f6e8b6c25959b05630a13e7d8407fd4cd4fdeefd6fb",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.576542+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.909850+00:00",
+        "sha256": "5dc4d127f671fe8a02152322ea60d366ddfeaea5945fa87c13e382a018fbdebd",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.088198+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.407789+00:00",
+        "sha256": "32b3fd6c67c54d2df70e81d2218c87acba301e52e1082d6b158f6413214a45cb",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.373389+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.668592+00:00",
+        "sha256": "22b4c112cc6deb0da6e61db7fa8719da902ce43826ca074cff5b175b75850e19",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.125730+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.248297+00:00",
+        "sha256": "80872d5b51185762d605d563905a6e7d5a9de43764bfe9d76e6e9f6516102866",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.220756+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.490256+00:00",
+        "sha256": "1a11bc60d246a5806d522844d4c3834de87e387a1eb84c5b2629f17612ec18b5",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.926476+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.076871+00:00",
+        "sha256": "66fbbd8f02348fb47c95ab7b979d3b171ae95069e46d7d7f88bbb5de21bb1882",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.272993+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.403774+00:00",
+        "sha256": "7ddff9798ecb4bbd94d8dff2646542b34eaf341eaf0a4e5202ae2d88749e9b99",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.404870+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.554119+00:00",
+        "sha256": "30c86101891b1eb60cf3e58a3fb48a3f899cf40c8af39f037fb9e41c324995b1",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x349223f098965ca36a56e89f2eb55006e76a4de8-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.687957+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.827755+00:00",
+        "sha256": "856329bbb57532b58254790c9d14cc76f62510d85ac81a5b58b937789198431a",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.393002+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.576462+00:00",
+        "sha256": "ec6f0eed84388e61c05a466cbe5af32fe6f5d8911712fda7d69fc3efee4af08e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.803602+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.168302+00:00",
+        "sha256": "26ae78ddcdf25c116cc5f7b346639d104afe3157c61826d8194ac0d7f3668e5d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.608779+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.831519+00:00",
+        "sha256": "d988aed4ef9781c509be4923fec333d5792a2002657047633854d6111ff52ed3",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.912009+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.162569+00:00",
+        "sha256": "28c357180207177f9d2bee13aac98d1f0b64682d465670396d73dc7d8f3bc4d9",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.409215+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.612868+00:00",
+        "sha256": "902a1613a7e4f79b274fa1b77eb749cb50959a666af18acd4bf14abd1418d89b",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x38faf5932f8339b700c56058c0e46848ae7f87b5-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.670078+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.866766+00:00",
+        "sha256": "9ad6616e93bdb5093e63aea94c35af94248358fcd39da3e5d95193ea5748621e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3b6091b4c426a77051934f447e2ff1ebfc6e1909-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.463187+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.736193+00:00",
+        "sha256": "73181285a62933f4b445401fe45a125a31cd01a997b24d263482ff5db526fdfb",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3b6091b4c426a77051934f447e2ff1ebfc6e1909-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.883107+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.109943+00:00",
+        "sha256": "01e468780fd698f4e40526265993b65473b6b36a36e309a77e71ad36b6da7115",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3b6091b4c426a77051934f447e2ff1ebfc6e1909-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.545725+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.738398+00:00",
+        "sha256": "311a29d7d58bdea533809af46b41e6aee546d65963b17e7162d8667657571aac",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3b6091b4c426a77051934f447e2ff1ebfc6e1909-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.709513+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.914341+00:00",
+        "sha256": "94d72effcce8e02d11cb2a9ca1bce45ed0928f60971c5834333696002213a7ad",
+        "rows": 37
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.456775+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.515615+00:00",
+        "sha256": "ee8eb55f4c9bba013a53eb62816e1f7f797590f51fb22e6b3ad6b7c267e32782",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.745856+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.802159+00:00",
+        "sha256": "94dd12aa9801e1ccd84b4f34040703f9ef8e2e2556fbe6993ae15090a0ea70a2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.414015+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.539977+00:00",
+        "sha256": "9408890e6572bbb4a080cba95a4842f7502883a2bbed9f977c838391f8e7378d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.588038+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.707903+00:00",
+        "sha256": "a674ca48c9be1805d952ac411b78b894a0ef32069afac0267de61fd3b20df8a2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.931289+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.084858+00:00",
+        "sha256": "03ca0d215940873cae123d32dd42e06c7c38e4270ca98edf95444d7657919fe2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3ca9089f59d506a6773a4d68227a1ac97806424a-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.174807+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.334245+00:00",
+        "sha256": "24cab88d950f1db8c91dab02e5e2a88830125d9f4e3d998779588b4c6ab6ce01",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.195050+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.315041+00:00",
+        "sha256": "dfde2f2a089f4ecfad433ab6ecfdbb1ca7f1d75bbd6b18343b448bb0f5f75089",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.299667+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.442549+00:00",
+        "sha256": "a8b7f9f16aa9d73ad80262bda2d29e2e417fa1138482d514d5f942a20ae78aaa",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.920928+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.096852+00:00",
+        "sha256": "c76c228d126b4eba3de5f28d6ff996887718324757f43f9c85366a42483fc96e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.292396+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.422587+00:00",
+        "sha256": "c8ccef6c0292ae050d5a27bf2dd76947440a74e53130db02564dbccd992b9913",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.497148+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.637359+00:00",
+        "sha256": "4bd946ddadb00bc20ad320c4655e20cb1ced88bf2bd4670dd7ab08be49f1d983",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e734d77b397c459650c109d913d6aaf1174d459-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.772350+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.906096+00:00",
+        "sha256": "7e88949b65eb3e0cf43daf22e7e6b8803417a0c1f9d501a841e9175eef24e2fe",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x3e9ff2dbf2a6356ee47049e9f3c43a70cb55d57f-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x3e9ff2dbf2a6356ee47049e9f3c43a70cb55d57f",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.316772+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.456238+00:00",
+        "sha256": "70458e840d162876a2ed3605034462fe3fc299f05343f12fc8ac601bc61c1ea4",
+        "rows": 1
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.737083+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.788173+00:00",
+        "sha256": "0d038a6f722ae56081d61fe005e9b34fab02d3c10d778308f020dc4b4f22af66",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.114225+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.219794+00:00",
+        "sha256": "293d89eec809727fb0c89d9d6bb3000b5643b325d665f02142153172549dc6fb",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.739780+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.799254+00:00",
+        "sha256": "7c6eb5cfa693a14f00e2fbccc54289cc90a2643e263e89a8bf5e622b4c659a9e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.811370+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.846902+00:00",
+        "sha256": "fd9f07b9b2c612218dbc2236a067649deee731ffe02b4b1c0c4162621d890f36",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.034831+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.159084+00:00",
+        "sha256": "f775f9abd17cca16cbe45edcdb3888810a792d66672ff5e93a2ca751c937b93a",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.249578+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.371704+00:00",
+        "sha256": "f688b62d1ad80014797f03c156a91a607fe51f8d812b9cfb8cc5868b9cf8d7ee",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.649602+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.772530+00:00",
+        "sha256": "4d12dec0f15c5705cb9fc40fd3098345f3b72e679c45a50e065694fffe68ebd9",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.111499+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.299379+00:00",
+        "sha256": "43edd53c1009eb8f5ab83b1e57b7633c103dd34fc1913be7277400fec8c6862d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.819367+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.145025+00:00",
+        "sha256": "b142bdba33adfd5211e56b4813681573c635e1409aeff1545aef56bc660a1725",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.164623+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.397295+00:00",
+        "sha256": "563326b31ae4a474a87a97c02b67d016ce4070ae29a96c50bfd50e3e42e47211",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.547021+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.686676+00:00",
+        "sha256": "8689a4cf3e470e6d326cd50e14b1b768e1a175fef90eb347a15a56822a17153b",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x56d8d5f6585716a1a900282192dd21a4261e1cce-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.778324+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.937799+00:00",
+        "sha256": "0e52dcd9086495807d7c0f56c30ba495e1cedf08ef422567ae98a78c47a63ad7",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.577272+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.848157+00:00",
+        "sha256": "e8efdb8ab368b74c603f1cfaa83b0cfc85dcca5c75628657389289fc1f94a486",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.170650+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.613060+00:00",
+        "sha256": "9f94334674621498cb4df31f1390e3a0a18c8b7f6d0b0e83a6c7337728074bc1",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.918651+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.269402+00:00",
+        "sha256": "a28de5d1d869b6d44529a0f4d513d3844cacd3a819ff74518384d1e1034d7f9e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.330541+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.548192+00:00",
+        "sha256": "ea6270bb71acfe3402aac14f74e5f5a025307125fde38d4211c4f5dae1bfff12",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.633442+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.999468+00:00",
+        "sha256": "bd4cbb13a5ee843310c9b2fa8ffae59549a5aff73f9702d6b6c7dad085dd0fb3",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x57b26f88df8ac8f268f61646b604a01d6313ba67-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:53.043276+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.246194+00:00",
+        "sha256": "2570186018eb71d47f4ece95203b8da898b6fc5014d6cf31ffacab10759fa382",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x7f2863a51f2f4aa383e97692e414dae94aee85e8-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x7f2863a51f2f4aa383e97692e414dae94aee85e8",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.006788+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.056902+00:00",
+        "sha256": "976e4fa9a1e22914962239a451256867eff5874374d5c7f1f0872bc6fb26f590",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x7f2863a51f2f4aa383e97692e414dae94aee85e8-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x7f2863a51f2f4aa383e97692e414dae94aee85e8",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.018453+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.073317+00:00",
+        "sha256": "b49ccda04b9cf71a6cb11ed1563abfd9de1f06f48033ce6224694a4d097034a2",
+        "rows": 24
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.801424+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:44.973608+00:00",
+        "sha256": "1d01bb5aa47c8f6adc7304af3a73092a75821a01293b6f8bd59cb857fb996774",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.788974+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.021979+00:00",
+        "sha256": "7219989b898a64d2a5fa0ad76edee4ed4928ff68ad3cf4c8d2d089543627993d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.376369+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.656114+00:00",
+        "sha256": "092885c6b485ecdbc6f66e85d6aadb9f1e15b68c175717b15f343da89f5f79d0",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.952960+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.208750+00:00",
+        "sha256": "e2a7a89c01c96da6155454e1932a16f4c3e6726f5c1589821669dcfe0322572b",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.250082+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.494893+00:00",
+        "sha256": "9c2fc9ba50c93b9b1b9587d3429256f6dda217029ca7a09477d9bd8f53bb9c5c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x8b38c6d5b0249d024182521164be26f1f2067ba3-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.613897+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.874496+00:00",
+        "sha256": "efe9d5df2204c32f9c66c95e727f4df07ff1c7ff46581514f1aeea893b8cfcfc",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.396474+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.461948+00:00",
+        "sha256": "ac3b49b7139875f21fdd77a165c76e64472ccd795869d7799771c8781e4c7c88",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.627800+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.799788+00:00",
+        "sha256": "03739828a9dad40ba5681c95fd8fec3559b1901d41e047619219b65aaa7f7fd0",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.413068+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.574576+00:00",
+        "sha256": "27a1b582bcbb1e5f3e06e039e884f336bcb3d6c397a76dd2c86d6dafb26bd438",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.648603+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.809201+00:00",
+        "sha256": "56b3b448c47832b074ba5302032a1f10cd60e1a57f8ed57a09eab0a81ae16150",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.935289+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.086637+00:00",
+        "sha256": "b95e33cc18aeaa66807f09c8bb7f56088281619ac59274e9da7e785b8c9ecd19",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.178233+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.337605+00:00",
+        "sha256": "82f4789b6da077240b3e926b87e5d9af951f11c269ba7276ee9895e73ab9817f",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.058714+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.192762+00:00",
+        "sha256": "011e45726466cb178706861365eb44f97bfb71c89a9ae16ee52b18eada3985e2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.163297+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.298854+00:00",
+        "sha256": "375c70123bdd05e550eae8b011a5aba9fab4f27fa41420e60277d98e46152362",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.801982+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.374536+00:00",
+        "sha256": "aed0a2a86528350dce43317052f975c15a403a14eac4ef28acf0169d2d0abf06",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.458567+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.586256+00:00",
+        "sha256": "2fce8141315f43b10c8276a344518920e2a252ef50e0695c68d0a1db85ccc68f",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.772977+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.929929+00:00",
+        "sha256": "b2329616570d45f952bd65774cbb50d89e365f0d2e369fcb686b3fb7772bc0f7",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x997cda7b31612e3c394bfb55440619f3f689251e-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.027622+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.176708+00:00",
+        "sha256": "4db5be5d1fb9b3278d64d5752b2d7a7f2ef8003e068da0fc4463efb579ac7e8c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.801752+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.061530+00:00",
+        "sha256": "d4becdbd04d62b8885ea8a21b5b88016a3167d56522d0a46689493668f07ed7a",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.022890+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.282626+00:00",
+        "sha256": "8eeb2eccfd7ff0505319e189f07431cfafecc5677154f53ec1d39f013db4d813",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.797228+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.411185+00:00",
+        "sha256": "7f505d347d5846a1dc6d3d1b890fd9cffa9f2587a386710bb88827f266d68bc4",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.468384+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.696654+00:00",
+        "sha256": "463128cb3e70cb78e7b597d362a220974461f8a7395d3eb41181130b48dd069d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.890897+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.129007+00:00",
+        "sha256": "52489da49ff18ad335374ab93046397ef61917808104db3df987d33e6f07342d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9aa1d46b152da865f5f7acec577825a444420193-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.216321+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.442572+00:00",
+        "sha256": "c03f26a2b7bb0960c36b67a0b2dfeaa008c8212cc192ce0ac04db9bbfe314812",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.800462+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.027911+00:00",
+        "sha256": "9a3d43e67e7aebfcb08c30eaf962db90b811c324ac169de930bf24f652d5aa49",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.985651+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.224632+00:00",
+        "sha256": "89897dec4fe63dfba789a998c47950467fe69c2eab894480bc5ef1fb0982e8a0",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.662826+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.924118+00:00",
+        "sha256": "4abe4482cffaa9a45a497b5eb37dc0b3454ac2098d1311df47e39c2c4908602b",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.210569+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.463205+00:00",
+        "sha256": "c59ece184d07b6d3db94505d6b4c71c493dbeaf6810185d870633a56204a678d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.556480+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.865724+00:00",
+        "sha256": "286797fc946bf2c41cb66f28c5436f72e93e7ac2fde6a7288da382c115ea7988",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.966071+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.214622+00:00",
+        "sha256": "32011eb6f152b4a9a86bbd4eb1e59f736d22c96b4a1165ffb1d1044b4a6aafe8",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.249510+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.391683+00:00",
+        "sha256": "45473261bdd2d2f2e7eb74a2824b7f8380f6e547de3de7acc958a0af10411247",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.443438+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.744831+00:00",
+        "sha256": "c66dff21e4d25807c8b8065f524a3f8bdd299c767f4aef83bf9371df2f4538c6",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.376843+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.606981+00:00",
+        "sha256": "fd781b1f953cf3d6edaf771167baf23969318228a7a712314d77d1bd4474e752",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.698425+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.947807+00:00",
+        "sha256": "2cbbef86a6c6d7c21c9f2f4ecb9866148c4824938664e6e34f9d00407fcaaf73",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.130319+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.336548+00:00",
+        "sha256": "80c4a5b9992877e46f2a39acc2e4ba473387c068fdd3a3823956f983bcbedb86",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.339328+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.554777+00:00",
+        "sha256": "5fb0f901dfd94a50f4c063b8cd8bf64bd4673dbddcddd04384a4899194b0ecc1",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.977967+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.123382+00:00",
+        "sha256": "cd7a2a13773c1b29789529f00388b7c2e9ccee7d97cadd1751aeecf1a859bd91",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.074033+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.219885+00:00",
+        "sha256": "02e4d0929d4a8daa520461f6deb2f0be6692af3b9ec6ab6947086018e667c94c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.659395+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.800435+00:00",
+        "sha256": "4db5e10cead2bd20480dfc939d1fffbd5d9a6cea296731b8fb4745135ec09009",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.146923+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.290290+00:00",
+        "sha256": "08862b7dce43c62fdedac21e75abe60c79595281bb0dbd46e7382e6a0c8fd359",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.400410+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.719862+00:00",
+        "sha256": "8d0224ad82d60d36edba8fd7b2432563c1438d8e6074cf43b7c4e25b0ce9dbcf",
+        "rows": 50
+      },
+      {
+        "file": "closed-0x9e9b318c915b289ea516fc1f46899ccf5e749e90-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.829143+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.964643+00:00",
+        "sha256": "a127c1b520573e5160b61056e7cc6bc262e27c3e87590b85cddef20a66e37e98",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.476023+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.635792+00:00",
+        "sha256": "1c1b676f769e0572820eac9a6ac29d7a449d67a5412d6251a17f03d4bdf8799e",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.804374+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.108574+00:00",
+        "sha256": "6750fb0146c5b711fe09b07c2e3a2e4d9d347e3f581ca682b7eae96ae63597c9",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.544527+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.817609+00:00",
+        "sha256": "a3abd4b5b632a80e69ef87b2dea3e25d5db960859f166e3463274a1bed8a2c04",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.849034+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.089979+00:00",
+        "sha256": "e96d7e475cc20aeaddc5e26ba799d4e8b855f3401eedbda253096c1cda7a7fc5",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.307772+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.545391+00:00",
+        "sha256": "d8cbd1569cd1614b56d862bb948b72d96f27145c39a5196577625e4364bf357d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.557952+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.790736+00:00",
+        "sha256": "d610e26f9aa607cb064b3e917e1f388d7695c4d3394e92cc7a7a641e71120d6c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.785424+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.925246+00:00",
+        "sha256": "79dc42468d78091149c28115d1dd60c517f760a088db6300067c18416beb28aa",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.222669+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.374097+00:00",
+        "sha256": "9ac3051b95b7bc40596166b2717474251379340e6db908ebba78eab34a3b65ac",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.833638+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.951206+00:00",
+        "sha256": "2dc385a4b87c482747e2fe8940e76ec301fe308c2dbd946123dab7862a5487d2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.092127+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.247791+00:00",
+        "sha256": "c1e0a84e5df6399a79b49852f10f4700ec9ca6298df5ed1f79157172779b860d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.410706+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.547704+00:00",
+        "sha256": "12f6d63e146203df239b9ca52a6a486b19a8be6277fa7810f182ebf1f5831259",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xaad6e82a2848307c84974fc307879b77b8c7f75a-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.636420+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.777447+00:00",
+        "sha256": "dd0115292d9df743be1876221bc9fe2d5b62845c6e21ca3c28fde331e1b505a7",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.064802+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.116380+00:00",
+        "sha256": "a8dedd92f7580480deeb32af12a1770462a469f87b3e332f2548549832ce5a26",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.048324+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.162469+00:00",
+        "sha256": "27ac679e4fb3d6eb4c99cce4e9217efae03e7e88face4625e07a25e623e714e5",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.618067+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.660762+00:00",
+        "sha256": "e041f019da41eacf238a27b78f317d9fdab8f4e9e83b3f9a16ad8d6160e93bda",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.074460+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.142108+00:00",
+        "sha256": "45d3f484505f7b5a716de4a2f3f8aebccf52cdabfe1334787436431b965fc2d1",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.143438+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.402331+00:00",
+        "sha256": "75df197c5cdc607c6b3de3d37ec6572b25973cbdebe25bbc93ca75eb9f5ff714",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc53375ff94e96100f2b30a4b5775db35218d69a9-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.549256+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.769918+00:00",
+        "sha256": "cf45a1e4c52548adbe6f4b1ae5e67e090a41bf5cc431ecf8c5694ccafe37150a",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.280848+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.415235+00:00",
+        "sha256": "f2f5549715661e3a0765e05f00570b421ad9fd312becc97d47b50016b0b8a038",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.515538+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.572207+00:00",
+        "sha256": "a09a4ec779100e80707aa92f9d3878b97ff5ab5e7d7ff683dfeb5a0d15485331",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.099003+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.138448+00:00",
+        "sha256": "7296b7c40f798d7dbacb4dead986d8586ec89e934826843c5fbfc40c1d99bb37",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.406407+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.465649+00:00",
+        "sha256": "1285a07805fc7a8d020ea458995b5e3c3c0022c33f8720727aa14ff2d37ea58c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.640014+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.770422+00:00",
+        "sha256": "74f23c0e09db97ee043ad855dba4b0fe3638d0cd200c6f1bef2d128b31d97286",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.875897+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.029524+00:00",
+        "sha256": "612cb1f8183870ac2e75b20c10a5c9fa7eda41539bdfdb13416126ac4bd6d960",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.516611+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.648692+00:00",
+        "sha256": "6148251d41b88e399e857935387b4e45e80b287eebdaf0f339806960951a5799",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.866854+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.113033+00:00",
+        "sha256": "7213b141a4da8f02c5d9ba9289a20718ab30aa1ca187e1fc4f5ad175da258616",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.576471+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.853981+00:00",
+        "sha256": "8f26a87df8173dabd5fbdc7b2fede8e10ceaa8955298366f306d12f4257cdcbf",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.915969+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.134998+00:00",
+        "sha256": "1775a46717dd4f45d6dceaf55be00c8562c125091dc70b585ee35cba6683bc84",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.328661+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.481576+00:00",
+        "sha256": "66a1d7846cf013e3ed4a7297d31eb297714c411b5b1f3442459575a0eae1a32a",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.481277+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.750059+00:00",
+        "sha256": "724d907bbb34fdb9298b94e5eaedd89cb03e7408629917f54a34d70d863bba92",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.636680+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.784638+00:00",
+        "sha256": "70c5e4f843b224ce6681a0320828c0f82cde276bf531fea5abc97bc3074045cd",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.112111+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.296446+00:00",
+        "sha256": "5ba7a9b7fa004d8ce127a93b0dede88522e7c429de7062ccc8ec958dfbc1808c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.801062+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.916762+00:00",
+        "sha256": "68676b0932c73a4647a751bb2e21ed4f0e1dc8956b76993b026344b6b22a34b3",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.949966+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.077399+00:00",
+        "sha256": "c76ab7f19390d838dbdec6929d12d4e789c452d0572a0fd027583efc4abcad91",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.160522+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.305768+00:00",
+        "sha256": "f3580860105eed074f588fdc184c43b905e2a4eb498aa1c1dc2c482029e8bd79",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.335800+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.479047+00:00",
+        "sha256": "13d406aa6d71322fdafa83dbfc50309a247ba6f239779559d7610d733aa475bb",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.801061+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:44.975247+00:00",
+        "sha256": "686089add9f484278940746d7d246b4f268f57647a27297569eabfbb5005fddc",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.848970+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.017601+00:00",
+        "sha256": "9fef386f7481be791865af154ebc7d73aa77f34043f932582b20ec3f18f2427d",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.302630+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.615572+00:00",
+        "sha256": "581ae62e5b4f1d2a4222724c436d70a3ad2754ce13bb0ff09719d55df13635b2",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.924833+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.072251+00:00",
+        "sha256": "ab16b625bde081bef3c09245d67c0725f327bc78ac112390c26ab7c897342467",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.137305+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.328646+00:00",
+        "sha256": "26adce8a2e1cbcf163728a11ed64f7e167235304c03b4b58adeaab8d0103d038",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.482637+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.632286+00:00",
+        "sha256": "26572afd3fab9a5bf0aa7c8f5c03dc01088b30acc366c47999ba21a0eb77230c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.773336+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.047489+00:00",
+        "sha256": "c87532c6a99adedd8c3f9211fa73457a00a0df51d648e41ce73211cc9ce193f9",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.515071+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.918603+00:00",
+        "sha256": "9c3ac0ededf3ba1edb72b9afff3da8054a5b05f05d2a3b4d8c66514fa289eeab",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.148253+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.456324+00:00",
+        "sha256": "04e240080e3bc7d7851718c067bb9ba17325ab97aabc101afd62a2e4b9f26f12",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.551051+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.889421+00:00",
+        "sha256": "59c8f40b633888e825cfb337dae819a19957f55735cf5bff1aeacf69a0e6202c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:52.001116+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.247960+00:00",
+        "sha256": "63936ad2008ca9d4a4e941998d78e23f824ed68a83ba75109a2426120ebaa439",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:53.279572+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.529069+00:00",
+        "sha256": "d4380fe107f7cfcb5791695bb5226bfa77db110d246737f66e36df096a25c176",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xf4869af59097c730f2f26ea500f63b5a3d094a02-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.274866+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.395092+00:00",
+        "sha256": "3059fa550e62d9954cb98619c5a5c16669a8fe020d20832048dc6fb2789ca1e3",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xf4869af59097c730f2f26ea500f63b5a3d094a02-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:46.491071+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.665739+00:00",
+        "sha256": "b670fcb501a94ae8ab01e074b20b0e26b85028eaf833bfc8847d81ac42093762",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xf4869af59097c730f2f26ea500f63b5a3d094a02-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.232996+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.408347+00:00",
+        "sha256": "cc56edce526006caff024828dfb47863b20b22af68dd8f67732f6341d7fda376",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xf4869af59097c730f2f26ea500f63b5a3d094a02-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:49.467417+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:49.595230+00:00",
+        "sha256": "e6dce52a76ace3ea00cc737fb1a0cd37643ad8c012f6ca1852970bc8015d22f0",
+        "rows": 35
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-0.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 0,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:44.977083+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.004903+00:00",
+        "sha256": "f78e0202f33c96b5beedcbf6907c8f1c65ba32e30a35b434a5aa02d2c0bcda50",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-1.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 50,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:45.926098+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:45.984800+00:00",
+        "sha256": "e4b76f0f49a2f6f201cb86d7ac26716537b4b64a3259377a7458982a20466e29",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-2.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 100,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:47.301679+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.513150+00:00",
+        "sha256": "4e37c4421f0a9d7abf6b46ec8fe7e6a5b842ff6b11fb409b2973f3d68e230a7c",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-3.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 150,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:48.856092+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:48.922949+00:00",
+        "sha256": "f8096c29ef2b8adedaf26522a30d1d47a0acd7b58f69e5910319c8de86321795",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-4.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 200,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:50.079586+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:50.141441+00:00",
+        "sha256": "41ed241d861242b7b4cd1c26dcb57979af58a335d9302a28667b29485ad43df1",
+        "rows": 50
+      },
+      {
+        "file": "closed-0xfe787d2da716d60e8acff57fb87eb13cd4d10319-5.json",
+        "url": "https://data-api.polymarket.com/closed-positions",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 50,
+          "offset": 250,
+          "sortBy": "TIMESTAMP",
+          "sortDirection": "DESC"
+        },
+        "requested_at": "2026-09-08T23:07:51.337855+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.409833+00:00",
+        "sha256": "5bb1cbe7b590233888d0bc0b7bd8e61f73765a568a3dc5009796d658a1e7de10",
+        "rows": 50
+      },
+      {
+        "file": "discovery-trades.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "limit": 1000,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:44.571217+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:44.711582+00:00",
+        "sha256": "acbb64545d5667cf02384d46b8b333c834a5fc45cf03674ee149119a51a6b7f3",
+        "rows": 1000
+      },
+      {
+        "file": "markets.json",
+        "url": "https://gamma-api.polymarket.com/markets",
+        "params": {
+          "limit": 100,
+          "active": "true",
+          "closed": "false"
+        },
+        "requested_at": "2026-09-08T23:07:44.723009+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:44.788009+00:00",
+        "sha256": "160f5d1499951fca0d1b6e82e9c1e7b52f181ed62eb1b41085edcdddf5aaf403",
+        "rows": 100
+      },
+      {
+        "file": "prices-107064985435494333113391038470401719113272800530429703182710416066774068907304.json",
+        "url": "https://clob.polymarket.com/prices-history",
+        "params": {
+          "market": "107064985435494333113391038470401719113272800530429703182710416066774068907304",
+          "interval": "max",
+          "fidelity": 60
+        },
+        "requested_at": "2026-09-08T23:07:54.959830+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:55.084628+00:00",
+        "sha256": "9e5676ee5757db111f7d1bc8143110e2557c66349fb48bdbf00d25063736c0e3",
+        "rows": null
+      },
+      {
+        "file": "prices-32338220190071351435772801779725302244575775216413325951443816017994629993401.json",
+        "url": "https://clob.polymarket.com/prices-history",
+        "params": {
+          "market": "32338220190071351435772801779725302244575775216413325951443816017994629993401",
+          "interval": "max",
+          "fidelity": 60
+        },
+        "requested_at": "2026-09-08T23:07:54.420830+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.576516+00:00",
+        "sha256": "52d1edb23e38e7fe51272ea205eeb935abb401c9f03747264cb39c4bdce08872",
+        "rows": null
+      },
+      {
+        "file": "prices-54533043819946592547517511176940999955633860128497669742211153063842200957669.json",
+        "url": "https://clob.polymarket.com/prices-history",
+        "params": {
+          "market": "54533043819946592547517511176940999955633860128497669742211153063842200957669",
+          "interval": "max",
+          "fidelity": 60
+        },
+        "requested_at": "2026-09-08T23:07:54.694789+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.840049+00:00",
+        "sha256": "52f069b179c6c4f45eccf7448b0a6f2e624f7721de0f1021c419a370ee81dc0b",
+        "rows": null
+      },
+      {
+        "file": "trades-0x13e0d447520ebe7f8eeaf7817211201b2c585204.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.100971+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.231498+00:00",
+        "sha256": "98fe81e31eba43a3b9a71c5a29bddf2012fcaaf9fa7270808af4c449a6bd6094",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x1cba5593c7f29eca329a4749e447a81b4ec1b694.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.130136+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.271863+00:00",
+        "sha256": "efe840227113ab66cc357c893c651edf49acf18ae4e69e9e66804b2b9d346d75",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.679810+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.882317+00:00",
+        "sha256": "f89eb586e568ad13e4b5b7b31cb6026abc428c03cfbfebe748c85411335e6a53",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x349223f098965ca36a56e89f2eb55006e76a4de8.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.869280+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.036783+00:00",
+        "sha256": "78728f5ca09cd3ff1c22c4018daa0aa560c3b16190c7810bd587c2975684db66",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x38faf5932f8339b700c56058c0e46848ae7f87b5.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.889395+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.186102+00:00",
+        "sha256": "0566fd77d069f69b205fb1184149d841a87b1dc23e17e68d8aa8970cff3da648",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x3b6091b4c426a77051934f447e2ff1ebfc6e1909.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:51.088998+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.322474+00:00",
+        "sha256": "240cea756e86588483df44a02a8b971b24567f3257623b54c14477c6300450b7",
+        "rows": 331
+      },
+      {
+        "file": "trades-0x3ca9089f59d506a6773a4d68227a1ac97806424a.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.311494+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.478348+00:00",
+        "sha256": "17919bb1de88e6fb08976b3e0c0fd02828d3222201d162305a9c57f9f9dc11a4",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x3e734d77b397c459650c109d913d6aaf1174d459.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.940459+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.124184+00:00",
+        "sha256": "ac81e98199234d7e40edba89e6e189e1263ace6961a4c6d7224da6e4335fe577",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x3e9ff2dbf2a6356ee47049e9f3c43a70cb55d57f.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x3e9ff2dbf2a6356ee47049e9f3c43a70cb55d57f",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:46.573394+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:46.871594+00:00",
+        "sha256": "5ef64a0bffda37fabd4849064cf4e97cd053c9eff89865b9f6d5d8caa90380d2",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x41e2e1ccf1e4940029af02259a31c6b89b9fa354.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.488730+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.673001+00:00",
+        "sha256": "0a513b5b667d2033bb6e53e520c77605d1fa618d402f0cde6dc9caaea0a34559",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x56d8d5f6585716a1a900282192dd21a4261e1cce.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.951744+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.102812+00:00",
+        "sha256": "1e6e764a0449f0fa483c5ea2482b2ffe5f10fb1e68bf64902428dab049341a84",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x57b26f88df8ac8f268f61646b604a01d6313ba67.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.981380+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.164486+00:00",
+        "sha256": "10394cc33c055bdf308360e23586de6772f45d3744a0954313c582b773a6b477",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x7f2863a51f2f4aa383e97692e414dae94aee85e8.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x7f2863a51f2f4aa383e97692e414dae94aee85e8",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:47.617226+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:47.785484+00:00",
+        "sha256": "66ed3b450e71942b095760cf7a09b19d2a409345d65e79665f29002553a205c0",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x8b38c6d5b0249d024182521164be26f1f2067ba3.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.934887+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.094146+00:00",
+        "sha256": "424b0fc36345b445bd11580bfa221c9e49d8bc2007bd1f8015189855f3ec5f54",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.426861+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.652878+00:00",
+        "sha256": "cc42322fb1b22f0f1090fe346a117d4983d84e9c31483b36be061c39a41978ca",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x997cda7b31612e3c394bfb55440619f3f689251e.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.240032+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.419941+00:00",
+        "sha256": "35f579048b58045eb49cc90e20c436137fed104d9ee487b829f5e7c42cfaa0d9",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x9aa1d46b152da865f5f7acec577825a444420193.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x9aa1d46b152da865f5f7acec577825a444420193",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.498831+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.774240+00:00",
+        "sha256": "1b327fa9d8e1e35392f9005042e3b41d9d31e2cc0a1efef91faaee17d0d12824",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.247388+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.492446+00:00",
+        "sha256": "2a6b892493cdb0e381188d6517127fd4ca2e7616615fa16f212748a1806e62d4",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x9c30236c4ef96aa54bf014fc140bd3e4d437561e.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.667413+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.829735+00:00",
+        "sha256": "95450e32326ba04dcd06df058acca1d66fc837deb099ddbe06988937f557bddf",
+        "rows": 500
+      },
+      {
+        "file": "trades-0x9e9b318c915b289ea516fc1f46899ccf5e749e90.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.960107+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.114832+00:00",
+        "sha256": "d4a3c6cc63e8e18f4b58f3013fbe0d5eef817fc144a0669404765aeaf166c3c7",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.835512+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.974548+00:00",
+        "sha256": "6fe397ea608b8418afcc9982043a28501291087f9e726132b3fcf2a8a495e297",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xaad6e82a2848307c84974fc307879b77b8c7f75a.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.815983+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.011141+00:00",
+        "sha256": "ae994878d13abf1b889f685600d83925d6b29cee2833bf47dfca3ac9f3d39069",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xc53375ff94e96100f2b30a4b5775db35218d69a9.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.792504+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.920838+00:00",
+        "sha256": "00d729db472016d4c39026a37947cf236dec35fbb88c2ef989adbd8b1c8d40ba",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xc69bd5567b40ef4d11922eaa57e1f9be1c642076.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.121788+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.304093+00:00",
+        "sha256": "03762dfcc90a69afb4bfc8b31ffe7137655395ddad0f7ba2a8fdb4b8f0f137ba",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xcf2d396959f18a2a05a573fe64f76f3c77b592ea.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.781517+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.945885+00:00",
+        "sha256": "60f79ac31818c26af2ab06eaa1a4b9308fab0f64017a4e393b278535bf24f882",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:53.529939+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:53.809524+00:00",
+        "sha256": "8953567048d2cadfd828963e8a23463952ca3ee90169aa7a55cd0d8237efbffd",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xd25b8718f61fb64a754356ad8cf16b5579f59f3d.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.751057+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.949695+00:00",
+        "sha256": "b5eed8a61c193618e75d198d943ba1fce00dcbe64892d0cc1645c2a33bfdb889",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:54.020775+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:54.216401+00:00",
+        "sha256": "ca29e58c85e89f07425d68d19369f019bee2d189d40c25d117d6d6c56d160cf2",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xf4869af59097c730f2f26ea500f63b5a3d094a02.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:50.864483+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:51.025935+00:00",
+        "sha256": "c0bd24f35b8e346a6ec73221bd736f278e48943509ff5872f5000998e88bbe03",
+        "rows": 500
+      },
+      {
+        "file": "trades-0xfe787d2da716d60e8acff57fb87eb13cd4d10319.json",
+        "url": "https://data-api.polymarket.com/trades",
+        "params": {
+          "user": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+          "limit": 500,
+          "takerOnly": "false"
+        },
+        "requested_at": "2026-09-08T23:07:52.444808+00:00",
+        "status": 200,
+        "observed_at": "2026-09-08T23:07:52.625970+00:00",
+        "sha256": "b65c03fab3f19441b847576619a499cfcc978bda17f10b10445d5984f11eb334",
+        "rows": 500
+      }
+    ],
+    "limitations": [
+      "not point-in-time historical universe",
+      "bounded API pages",
+      "closed positions are cumulative, not trade-level realized cashflows",
+      "no historical book depth, fees, opening inventory, deposits or withdrawals",
+      "all records known_at collection time; no retrospective timestamp substitution"
+    ],
+    "wallets": [
+      {
+        "wallet": "0x9b597b5ca46ffca7b177ca99ed91d4f8ef161310",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xd25b8718f61fb64a754356ad8cf16b5579f59f3d",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x8b38c6d5b0249d024182521164be26f1f2067ba3",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x9aa1d46b152da865f5f7acec577825a444420193",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xfe787d2da716d60e8acff57fb87eb13cd4d10319",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x9e9b318c915b289ea516fc1f46899ccf5e749e90",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x7f2863a51f2f4aa383e97692e414dae94aee85e8",
+        "closed_rows": 74,
+        "possibly_truncated": false
+      },
+      {
+        "wallet": "0x2a818e91e86cfc55a3dd81da34aeb0ba753ea8fc",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x997cda7b31612e3c394bfb55440619f3f689251e",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xc53375ff94e96100f2b30a4b5775db35218d69a9",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x13e0d447520ebe7f8eeaf7817211201b2c585204",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x349223f098965ca36a56e89f2eb55006e76a4de8",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x3e734d77b397c459650c109d913d6aaf1174d459",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x9c30236c4ef96aa54bf014fc140bd3e4d437561e",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xf4869af59097c730f2f26ea500f63b5a3d094a02",
+        "closed_rows": 185,
+        "possibly_truncated": false
+      },
+      {
+        "wallet": "0xc69bd5567b40ef4d11922eaa57e1f9be1c642076",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x3e9ff2dbf2a6356ee47049e9f3c43a70cb55d57f",
+        "closed_rows": 1,
+        "possibly_truncated": false
+      },
+      {
+        "wallet": "0x38faf5932f8339b700c56058c0e46848ae7f87b5",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x92c89d98c71fa68d2c32cdfa9426b56ab07c45f6",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x1cba5593c7f29eca329a4749e447a81b4ec1b694",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x3ca9089f59d506a6773a4d68227a1ac97806424a",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x3b6091b4c426a77051934f447e2ff1ebfc6e1909",
+        "closed_rows": 187,
+        "possibly_truncated": false
+      },
+      {
+        "wallet": "0xa88d6bfe89b3bb35a7f267bf64849bb630cb2895",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xcf2d396959f18a2a05a573fe64f76f3c77b592ea",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x57b26f88df8ac8f268f61646b604a01d6313ba67",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xd1fcac3ce866357f0f60fd67f0ad61a6404847ee",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x56d8d5f6585716a1a900282192dd21a4261e1cce",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0x41e2e1ccf1e4940029af02259a31c6b89b9fa354",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xefd18f1da0d5c5b70dd8e03b0461de4e4e7f8c26",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      },
+      {
+        "wallet": "0xaad6e82a2848307c84974fc307879b77b8c7f75a",
+        "closed_rows": 300,
+        "possibly_truncated": true
+      }
+    ],
+    "finished_at": "2026-09-08T23:07:55.121667+00:00",
+    "observation_rows": 8247,
+    "event_start": "2026-01-15T04:41:58+00:00",
+    "event_end": "2026-09-08T23:07:22+00:00",
+    "closed_markets": 4371
+  },
+  "model_version": "realized-nig-v1-unvalidated",
+  "config": {
+    "half_life_days": 90,
+    "min_markets": 20,
+    "min_span_days": 30,
+    "min_cost": 10,
+    "min_log_return": -2.302585092994046,
+    "max_log_return": 1.3862943611198906,
+    "kappa0": 10,
+    "alpha0": 3,
+    "beta0": 0.25,
+    "bound_z": 1.645,
+    "display_scale": 0.1
+  },
+  "features": [
+    "roi",
+    "mean_return",
+    "median_return",
+    "return_dispersion",
+    "win_rate",
+    "markets",
+    "span_days",
+    "active_days",
+    "concentration_hhi",
+    "confidence_weight",
+    "lower_bound_log_return"
+  ],
+  "target": "posterior mean bounded log return on new closed opportunities over next 90 days",
+  "target_limitations": "not cashflow-adjusted portfolio or follower return; closure selection bias",
+  "lookback_days": 180,
+  "horizon_days": 90,
+  "comparison": {
+    "status": "insufficient_data",
+    "snapshot_rows": 0,
+    "dates": [],
+    "models": {
+      "legacy_polyflow": {
+        "status": "not_evaluated"
+      },
+      "total_pnl": {
+        "status": "not_evaluated"
+      },
+      "roi": {
+        "status": "not_evaluated"
+      },
+      "win_rate": {
+        "status": "not_evaluated"
+      },
+      "risk_adjusted": {
+        "status": "not_evaluated"
+      },
+      "quant_factor": {
+        "status": "not_evaluated"
+      },
+      "linear": {
+        "status": "not_evaluated"
+      },
+      "ridge": {
+        "status": "not_evaluated"
+      },
+      "lasso": {
+        "status": "not_evaluated"
+      },
+      "elastic_net": {
+        "status": "not_evaluated"
+      },
+      "logistic": {
+        "status": "not_evaluated"
+      },
+      "gradient_boosted_trees": {
+        "status": "not_evaluated"
+      }
+    },
+    "production_promotion": false,
+    "reason": "Need at least five nonoverlapping labeled snapshot cohorts"
+  },
+  "current_eligible_wallets": 2,
+  "cleaning_exclusions": 1683,
+  "cross_sectional_spearman_descriptive_only": {
+    "roi / mean_return": 0.91351943076081,
+    "roi / median_return": 0.8149972632731254,
+    "roi / return_dispersion": 0.40777230432402845,
+    "roi / win_rate": 0.3692349836137731,
+    "roi / markets": -0.13200057865747833,
+    "roi / span_days": 0.3524904214559387,
+    "roi / active_days": 0.350620263119934,
+    "roi / concentration_hhi": -0.17077175697865354,
+    "roi / confidence_weight": -0.25779967159277506,
+    "roi / lower_bound_log_return": 0.36288998357963875,
+    "mean_return / median_return": 0.8856048166392994,
+    "mean_return / return_dispersion": 0.4614121510673235,
+    "mean_return / win_rate": 0.3993430994014047,
+    "mean_return / markets": -0.10242368551430892,
+    "mean_return / span_days": 0.36124794745484395,
+    "mean_return / active_days": 0.3445273359567124,
+    "mean_return / concentration_hhi": -0.09250136836343732,
+    "mean_return / confidence_weight": -0.22112753147235906,
+    "mean_return / lower_bound_log_return": 0.3984674329501916,
+    "median_return / return_dispersion": 0.2731253420908593,
+    "median_return / win_rate": 0.5520733594877542,
+    "median_return / markets": -0.15034920681111122,
+    "median_return / span_days": 0.2523262178434592,
+    "median_return / active_days": 0.2401167204778695,
+    "median_return / concentration_hhi": -0.059660645867542425,
+    "median_return / confidence_weight": -0.24740010946907498,
+    "median_return / lower_bound_log_return": 0.4761904761904762,
+    "return_dispersion / win_rate": -0.42835637461494064,
+    "return_dispersion / markets": -0.3105573780032789,
+    "return_dispersion / span_days": 0.157088122605364,
+    "return_dispersion / active_days": 0.10302585930538347,
+    "return_dispersion / concentration_hhi": 0.2692939244663382,
+    "return_dispersion / confidence_weight": -0.36453201970443344,
+    "return_dispersion / lower_bound_log_return": -0.40667761357416526,
+    "win_rate / markets": 0.4072857362665454,
+    "win_rate / span_days": 0.3845627516511128,
+    "win_rate / active_days": 0.41312930151434774,
+    "win_rate / concentration_hhi": -0.4007116501190243,
+    "win_rate / confidence_weight": 0.3185986070618472,
+    "win_rate / lower_bound_log_return": 0.7308060832088763,
+    "markets / span_days": 0.3486586313218923,
+    "markets / active_days": 0.39734140841608767,
+    "markets / concentration_hhi": -0.41845826595150803,
+    "markets / confidence_weight": 0.9273072793459013,
+    "markets / lower_bound_log_return": 0.2451297273853151,
+    "span_days / active_days": 0.98858803428205,
+    "span_days / concentration_hhi": -0.2950191570881226,
+    "span_days / confidence_weight": 0.19715175789942152,
+    "span_days / lower_bound_log_return": 0.3213173119715177,
+    "active_days / concentration_hhi": -0.2982764797631666,
+    "active_days / confidence_weight": 0.2466976503731116,
+    "active_days / lower_bound_log_return": 0.3797076768037874,
+    "concentration_hhi / confidence_weight": -0.3437328954570334,
+    "concentration_hhi / lower_bound_log_return": -0.3333333333333333,
+    "confidence_weight / lower_bound_log_return": 0.13885180240320433
+  },
+  "follower_backtest": {
+    "status": "unavailable",
+    "reason": "No historical book/fee/fill ledger"
+  },
+  "latency_seconds": {
+    "0": null,
+    "1": null,
+    "5": null,
+    "15": null,
+    "30": null,
+    "60": null,
+    "300": null
+  },
+  "expected_copy_return": null,
+  "positive_expected_value_established": false
+}

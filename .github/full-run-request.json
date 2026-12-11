@@ -1,0 +1,8 @@
+{
+  "request": "authorized bounded overnight engineering and real-data run",
+  "pilot_run_id": 46449869489,
+  "maximum_collection_hours": 8,
+  "runner": "standard GitHub-hosted ubuntu-latest",
+  "candidate_promotion": "requires protocol evidence; otherwise keep current",
+  "requested_at": "2026-11-30T16:05:00Z"
+}

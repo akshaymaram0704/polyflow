@@ -23,9 +23,12 @@ dependencies = [
     "tenacity>=8.3",
     "python-dotenv>=1.0",
     "certifi>=2024.0",
+    "beautifulsoup4>=4.12,<5",
 ]
 
 [project.optional-dependencies]
+nba = ["duckdb>=1.1,<2", "pytz>=2024", "pymupdf>=1.24,<2"]
+research = ["numpy>=2,<3", "scipy>=1.14,<2", "scikit-learn>=1.6,<2", "pymupdf>=1.24,<2", "duckdb>=1.1,<2", "pytz>=2024"]
 dev = [
     "pytest>=8.2",
     "pytest-asyncio>=0.23",
@@ -63,3 +66,6 @@ ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+
+[tool.setuptools.package-data]
+"app.nba" = ["data/*.json"]

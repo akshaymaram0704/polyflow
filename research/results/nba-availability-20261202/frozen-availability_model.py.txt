@@ -1,0 +1,75 @@
+"""Shared historical/live availability features, with explicit observation cutoffs."""
+
+import unicodedata
+from datetime import timedelta
+
+from app.nba.model import timestamp
+
+FEATURES = [
+    "out_minutes",
+    "doubtful_minutes",
+    "questionable_minutes",
+    "probable_minutes",
+    "out_points",
+    "unknown_role_count",
+]
+STATUSES = ("Out", "Doubtful", "Questionable", "Probable", "Available")
+
+
+def name_key(name):
+    # Official NBA PDFs use Last, First. Never fuzzy-match different people.
+    if "," in name:
+        last, first = name.split(",", 1)
+        name = first + " " + last
+    return "".join(c for c in unicodedata.normalize("NFKD", name).lower() if c.isalnum())
+
+
+def role(history, cutoff):
+    eligible = [
+        r
+        for r in history
+        if cutoff - timedelta(days=365) <= timestamp(r["at"])
+        and timestamp(r["at"]) + timedelta(hours=48) <= cutoff
+    ]
+    recent = sorted(eligible, key=lambda r: r["at"])[-10:]
+    if not recent:
+        return None
+    return {k: sum(r[k] for r in recent) / len(recent) for k in ("minutes", "points")}
+
+
+def vector(teams, histories, cutoff):
+    """Team entries must be explicit complete snapshots, not inferred missing lists."""
+    result = [0.0] * len(FEATURES)
+    for side, sign in [("home", 1), ("away", -1)]:
+        seen = set()
+        for player in teams[side]:
+            pid, status = player["player_id"], player["status"]
+            if pid in seen or status not in STATUSES:
+                raise ValueError("Duplicate player or unknown availability status")
+            seen.add(pid)
+            if status == "Available":
+                continue
+            prior = role(histories.get(pid, []), cutoff)
+            if prior is None:
+                result[5] += sign / 10
+                continue
+            result[STATUSES.index(status)] += sign * prior["minutes"] / 240
+            if status == "Out":
+                result[4] += sign * prior["points"] / 100
+    return result
+
+
+def snapshot(reports, game, cutoff):
+    times = [
+        timestamp(r["report_time"])
+        for r in reports
+        if cutoff - timedelta(hours=6) <= timestamp(r["report_time"]) <= cutoff
+    ]
+    if not times:
+        return None
+    latest = max(times)
+    selected = [r for r in reports if timestamp(r["report_time"]) == latest]
+    teams = {s: [r for r in selected if r["team_id"] == game[s]] for s in ("home", "away")}
+    if not all(teams.values()):
+        return None
+    return teams
